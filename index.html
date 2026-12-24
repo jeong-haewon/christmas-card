@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New York Christmas card</title>
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A Christmas card for you">
+<meta property="og:description" content="Open it to see New York get drawn in crayon.">
+<meta property="og:url" content="https://jeong-haewon.github.io/christmas-card/">
+<meta property="og:image" content="https://jeong-haewon.github.io/christmas-card/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2l11 25H5z' fill='%233fc56b'/%3E%3Cpath d='M13 27h6v4h-6z' fill='%23a8683a'/%3E%3Ccircle cx='16' cy='4' r='3.4' fill='%23ffd23f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Patrick+Hand&display=swap">
+<style id="css">
+:root{color-scheme:dark;--table:#5b1020;--paper:#17181f;--chalk:#fff3d9;--sun:#ffd23f;--hand:Gaegu,"Patrick Hand","Comic Sans MS",cursive;
+  --w:min(46vw,calc((100svh - 128px)*.8333),600px);--h:calc(var(--w)*1.2)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:20px;padding:20px 14px;overflow-x:clip;
+  background:radial-gradient(90vmax 70vmax at 50% 30%,#7d1a2d,var(--table) 60%,#430a17) var(--table);color:var(--chalk);font:700 18px/1.35 var(--hand)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+
+.card{position:relative;width:calc(var(--w)*2);height:var(--h);perspective:3400px;transition:transform 1.5s cubic-bezier(.6,.05,.25,1),height 1.5s cubic-bezier(.6,.05,.25,1);transform:translateX(-25%)}
+.card.open{transform:none}
+.page{position:absolute;background-color:var(--paper);background-size:300px;border-radius:5px;overflow:hidden}
+.inside{right:0;bottom:0;width:var(--w);height:var(--h);container-type:inline-size;box-shadow:0 18px 40px #0007}
+.inside::after,.back::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000a,#0000 9%)}
+.back::after{background:linear-gradient(270deg,#000a,#0000 9%)}
+.cover{position:absolute;right:0;bottom:0;width:var(--w);height:var(--h);transform-style:preserve-3d;transform-origin:left center;transition:transform 1.5s cubic-bezier(.6,.05,.25,1)}
+.cover .page{inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;container-type:inline-size}
+.back{transform:rotateY(180deg)}
+.open .cover{transform:rotateY(-180deg)}
+.quick,.quick .cover{transition:none!important}
+.front{cursor:pointer;box-shadow:0 18px 40px #0007}
+.back{cursor:default}
+.tag{position:absolute;left:8%;right:8%;top:75%;text-align:center;font-size:clamp(24px,9cqw,54px);line-height:1;color:var(--chalk);overflow-wrap:anywhere;margin:0}
+#open{position:absolute;left:50%;bottom:5%;transform:translateX(-50%)}
+
+.letter{position:absolute;right:calc(var(--w)*.04);top:calc(100% - var(--h)*.685);width:calc(var(--w)*.92);container-type:inline-size;visibility:hidden;transform-origin:50% 0;color:#1f2a5c}
+.letter.out{visibility:visible;animation:pull 1.8s cubic-bezier(.4,0,.2,1) both}
+.quick .letter.out{animation:none}
+@keyframes pull{
+  0%{transform:translateY(calc(var(--h)*.285)) scale(.62);clip-path:inset(-40px -40px 100% -40px)}
+  60%{transform:translateY(calc(var(--h)*-.02)) scale(.62);clip-path:inset(-40px -40px calc(100% - var(--h)*.492) -40px)}
+  100%{transform:none;clip-path:inset(-40px)}}
+.sheet{--fs:clamp(17px,4.5cqw,25px);--lh:calc(var(--fs)*1.45);display:flex;flex-direction:column;height:calc(var(--h)*.655);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8fa9d6 transparent;
+  padding:0 6% calc(var(--lh)*.7) 13%;border-radius:4px;box-shadow:0 10px 26px #000a;font-size:var(--fs);line-height:var(--lh);
+  background:linear-gradient(90deg,#0000 9.6%,#ef8d94 9.6% calc(9.6% + 2px),#0000 0) local,repeating-linear-gradient(#0000 0 calc(var(--lh) - 1.5px),#b5cdf0 calc(var(--lh) - 1.5px) var(--lh)) local,#fffdf5}
+.row{display:flex;align-items:baseline;gap:.45em;flex:none;padding-top:var(--lh)}
+.row label,.row span{color:#c4273a}
+.row.from{justify-content:flex-end}
+.row b{overflow-wrap:anywhere}
+.row .count{margin-right:auto;white-space:nowrap;flex:none;color:#5a6488;font-size:15px}
+.sheet input,.sheet textarea{font:inherit;line-height:var(--lh);color:inherit;background:none;border:0;border-radius:4px;padding:0;margin:0;outline:none;width:100%;display:block}
+.sheet input{flex:0 1 10em;height:var(--lh)}
+.sheet textarea{flex:1 0 auto;resize:none;overflow:hidden}
+.sheet ::placeholder{color:#5a6488;opacity:1}
+.sheet :is(input,textarea):focus{background:#ffd23f40;box-shadow:0 0 0 2px #ffd23f}
+.sheet p{margin:0;flex:1 0 auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#more{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);min-height:44px;font-size:17px;background:var(--paper);box-shadow:0 4px 12px #0006}
+
+button{font:700 19px/1 var(--hand);min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--chalk);background:var(--paper);color:var(--chalk);cursor:pointer;white-space:nowrap}
+button.go{background:var(--sun);border-color:var(--sun);color:#17181f}
+button:hover{filter:brightness(1.12)}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;min-height:46px;visibility:hidden}
+.open~.bar{visibility:visible}
+#say{margin:0;text-align:center;min-height:1.35em;max-width:46ch;overflow-wrap:anywhere}
+#say input{font:16px/1.3 ui-monospace,monospace;width:100%;padding:8px;border-radius:8px;border:2px solid var(--sun);background:var(--paper);color:var(--chalk)}
+[hidden]{display:none!important}
+
+@media(max-width:639px){
+  :root{--w:min(calc(100vw - 28px),440px)}
+  .card,.card.open{width:var(--w);transform:none}
+  .card.open{height:calc(var(--h)*2)}
+  .cover{transform-origin:center top}
+  .back{transform:rotateX(180deg)}
+  .open .cover{transform:rotateX(180deg)}
+  .sheet{height:auto;min-height:calc(var(--h)*.655)}
+  .inside::after{background:linear-gradient(180deg,#000a,#0000 9%)}
+  .back::after{background:linear-gradient(0deg,#000a,#0000 9%)}
+}
+@media(min-width:640px) and (max-width:1000px){.sheet{height:max(calc(var(--h)*.655),calc(100svh - var(--h)*.315 - 130px))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="card" id="card">
+  <section class="page inside" id="inside" aria-label="Message side" inert>
+    <canvas id="greet" width="1000" height="1200" aria-hidden="true"></canvas>
+    <h1 class="sr">Merry Christmas and Happy Holidays</h1>
+  </section>
+  <div class="cover" id="cover">
+    <section class="page back" id="back" aria-label="Picture side" inert>
+      <canvas id="pic" width="1000" height="1200" role="img" aria-label="A child's crayon drawing of New York on Christmas night: the Statue of Liberty in a red scarf, tall buildings with lit windows, a big Christmas tree with a star, a yellow taxi and children ice skating in the snow"></canvas>
+    </section>
+    <section class="page front" id="front" aria-label="Front of the card">
+      <canvas id="face" width="1000" height="1200" role="img" aria-label="A crayon drawing of a yellow taxi with a Christmas tree tied to its roof, saying Ho ho honk!"></canvas>
+      <p class="tag" id="tag"></p>
+      <button id="open" class="go" type="button">Open the card</button>
+    </section>
+  </div>
+  <article class="letter" id="letter" aria-label="Your letter" inert>
+    <div class="sheet" id="note" tabindex="-1"></div>
+    <button id="more" type="button" hidden>Keep reading ↓</button>
+  </article>
+</main>
+<div class="bar" id="bar">
+  <button id="link" class="go" type="button" hidden>Copy the link</button>
+  <button id="save" type="button" hidden>Save as a file</button>
+  <button id="next" type="button" hidden>Next person</button>
+  <button id="again" type="button">Draw it again</button>
+  <button id="shut" type="button">Close the card</button>
+</div>
+<p id="say" role="status"></p>
+
+<script id="js">
+{
+/* Where personal links point. A link is one of these plus #c-..., which carries the name and the letter, so nothing is stored anywhere.
+   SITE_URL: the card's own website, for example on GitHub Pages; its links hold a full-length letter.
+   CARD_URL: the card on claude.ai, used while SITE_URL is empty; claude.ai drops anything over 128 characters after the #.
+   Opened from any other website, the card uses that website's own address. */
+const SITE_URL = '';
+const CARD_URL = 'https://claude.ai/artifact/JT58UgnSFWrwk8Ap1aJWM1';
+const ON_CLAUDE = !!window.claude || /claude/.test(location.hostname), ON_WEB = !ON_CLAUDE && /^https?:$/.test(location.protocol);
+const LINK_TO = SITE_URL || (ON_WEB ? location.origin + location.pathname : CARD_URL), MAX = LINK_TO === CARD_URL ? 128 : 4000;
+const $ = id => document.getElementById(id);
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const W = 1000, H = 1200, PAPER = '#17181f';
+
+/* ---------- Crayon: wax catches on the bumps of the paper and misses the dips ---------- */
+const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const T = 256, grain = (() => {
+  const r = mulberry(7), a = Float32Array.from({ length: T * T }, r), b = new Float32Array(T * T);
+  for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+    let s = 0; for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) s += a[(y + j & 255) * T + (x + i & 255)] * (i || j ? 1 : 2);
+    b[y * T + x] = s / 10;
+  }
+  const o = [...b].sort((p, q) => p - q); return { b, at: q => o[Math.floor(q * (o.length - 1))] };
+})();
+const pats = new Map();
+const pat = (ctx, col, dense) => {
+  const k = col + dense; if (pats.has(k)) return pats.get(k);
+  const c = mk(T, T), g = c.getContext('2d'), n = parseInt(col.slice(1), 16), im = g.createImageData(T, T), t = grain.at(dense ? .2 : .56), f = .035;
+  for (let i = 0; i < T * T; i++) { const v = Math.max(0, Math.min(1, (grain.b[i] - t) / f + .5)); im.data.set([n >> 16, n >> 8 & 255, n & 255, v * (dense ? 238 : 215)], i * 4); }
+  g.putImageData(im, 0, 0); const p = ctx.createPattern(c, 'repeat'); pats.set(k, p); return p;
+};
+const paperTile = () => {
+  const c = mk(300, 300), g = c.getContext('2d'), r = mulberry(3); g.fillStyle = PAPER; g.fillRect(0, 0, 300, 300);
+  for (let i = 0; i < 1500; i++) { g.strokeStyle = `rgba(${r() < .5 ? '255,255,255' : '0,0,0'},${.03 + r() * .06})`; const x = r() * 300, y = r() * 300, a = r() * 6.3, l = 2 + r() * 7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  return `url(${c.toDataURL()})`;
+};
+
+const inside = (x, y, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [a, b] = p[i], [d, e] = p[j]; if (b > y !== e > y && x < (d - a) * (y - b) / (e - b) + a) c = !c; } return c; };
+const curve = p => { const o = []; for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], d = p[i + 2] || c; for (let k = 0; k < 8; k++) { const t = k / 8, t2 = t * t, t3 = t2 * t; o.push([0, 1].map(n => .5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t2 + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t3))); } } o.push(p[p.length - 1]); return o; };
+const ring = (x, y, rx, ry = rx, n = 18, a0 = -1.4) => Array.from({ length: n + 2 }, (_, i) => { const a = a0 + i / n * 6.283; return [x + Math.cos(a) * rx, y + Math.sin(a) * ry]; });
+
+/* A sketch collects strokes. ox, oy, k place and scale it; amp is how shaky the hand is. */
+const sketch = (seed, layer, { ox = 0, oy = 0, k = 1, amp = 2.4, lw = 1 } = {}) => {
+  const r = mulberry(seed), out = [], cuts = [];
+  const S = {
+    r, out, cuts,
+    line(col, w, pts, o = {}) {
+      let p = o.c ? curve(pts) : pts.slice(); if (o.shut) p.push(p[0]);
+      p = p.map(([x, y]) => [ox + x * k, oy + y * k]);
+      const a = o.amp ?? amp, f1 = r() * 9, f2 = r() * 9, q = []; let run = [], d = 0;
+      const add = (x, y) => {
+        if (!o.over && cuts.some(c => inside(x, y, c))) { if (run.length > 1) q.push(run); run = []; return; }
+        run.push([x + a * (Math.sin(d / 31 + f1) + .6 * Math.sin(d / 12 + f2)) * .75, y + a * (Math.cos(d / 27 + f2) + .6 * Math.sin(d / 14 + f1)) * .75, .8 + .4 * Math.abs(Math.sin(d / 47 + f1))]);
+      };
+      add(...p[0]);
+      for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(1, Math.round(L / 7)); for (let j = 1; j <= n; j++) { d += L / n; add(x0 + (x1 - x0) * j / n, y0 + (y1 - y0) * j / n); } }
+      if (run.length > 1) q.push(run);
+      for (const s of q) out.push({ layer, col, w: w * lw, p: s, len: s.length * 7, fast: o.fast || 1 });
+      return S;
+    },
+    dab(col, w, x, y, l = 5, a = r() * 3) { const c = Math.cos(a) * l / 2, s = Math.sin(a) * l / 2; return S.line(col, w, [[x - c, y - s], [x + c, y + s]], { amp: .6 }); },
+    /* colour in a shape the way a child does: one long zigzag */
+    fill(col, w, poly, gap, ang = -.6, o = {}) {
+      const c = Math.cos(ang), s = Math.sin(ang), P = poly.map(([x, y]) => [x * c + y * s, -x * s + y * c]), ys = P.map(p => p[1]), hi = Math.max(...ys);
+      let flip = 0, run = [];
+      const flush = () => { if (run.length > 1) S.line(col, w, run, { fast: 3, ...o }); run = []; };
+      for (let y = Math.min(...ys) + gap * .6; y < hi; y += gap * (.8 + r() * .4)) {
+        const xs = []; P.forEach(([a, b], i) => { const [d, e] = P[(i + 1) % P.length]; if (b > y !== e > y) xs.push(a + (y - b) / (e - b) * (d - a)); });
+        xs.sort((a, b) => a - b); if (xs.length < 2) continue;
+        if (xs.length > 2) flush();
+        for (let i = 0; i + 1 < xs.length; i += 2) {
+          const m = Math.min(w * .5 / k, (xs[i + 1] - xs[i]) / 3), e = [xs[i] + m + r() * 3 / k, xs[i + 1] - m - r() * 3 / k]; if (flip ^= 1) e.reverse();
+          for (const x of e) run.push([x * c - y * s, x * s + y * c]);
+          if (xs.length > 2) flush();
+        }
+      }
+      flush(); return S;
+    },
+    cut(poly) { cuts.push(poly.map(([x, y]) => [ox + x * k, oy + y * k])); return S; }
+  };
+  return S;
+};
+const seg = (ctx, s, i) => {
+  const [x0, y0] = s.p[i - 1], [x1, y1, z] = s.p[i];
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = pat(ctx, s.col, 0); ctx.lineWidth = s.w * 1.35 * z; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  ctx.strokeStyle = pat(ctx, s.col, 1); ctx.lineWidth = s.w * .82 * z; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+};
+const ink = (ctx, list) => { for (const s of list) for (let i = 1; i < s.p.length; i++) seg(ctx, s, i); };
+
+/* ---------- Letters, one crayon line at a time (y up, capitals 10 tall; ~ means curved) ---------- */
+const GL = {
+  M: [9, '0,0 1,10 4.5,3 8,10 9,0'], e: [5.2, '~.5,3.2 5,3.4 4.8,5.4 2.8,6.2 .8,4.9 .3,2.7 1.4,.5 3.4,0 5.2,1'], r: [3.9, '.5,6 .6,0', '~.6,3.6 1.6,5.4 3,6 4,5.6'],
+  y: [5.2, '0,6 2.7,.9', '5.2,6 1.4,-3.6'], C: [7.2, '~7,8.6 5.2,10 2.6,9.4 .6,6.6 .5,3.4 2.4,.6 5,0 7.2,1.4'], h: [4.8, '.5,10 .6,0', '~.6,3.4 1.8,5.6 3.4,6 4.6,4.8 4.7,2.4 4.7,0'],
+  i: [1.1, '.5,6 .6,0', '.5,8.5 .7,8.8'], s: [4.2, '~4,5.2 2.6,6.2 .8,5.6 .8,4 2.4,3.1 4,2.2 3.8,.6 2,-.1 .2,.8'], t: [4.3, '~2,9 2,3 2.3,.7 3.4,0 4.3,.6', '.1,6.2 4,6.4'],
+  m: [7, '.4,6 .5,0', '~.5,3.6 1.6,5.8 2.8,5.8 3.5,4.4 3.6,2 3.6,0', '~3.6,3.6 4.7,5.8 6,5.8 6.8,4.4 6.9,2 6.9,0'], a: [5, '~4.7,4.6 3,6.1 1,5.2 .3,2.8 1.2,.4 3,.2 4.6,2', '4.7,6 4.9,0'],
+  n: [4.8, '.5,6 .6,0', '~.6,3.4 1.8,5.6 3.4,6 4.6,4.8 4.7,2.4 4.7,0'], d: [5, '~4.7,4.6 3,6.1 1,5.2 .3,2.8 1.2,.4 3,.2 4.6,2', '4.8,10 4.9,0'], H: [7, '.5,10 .4,0', '6.6,10 6.7,0', '.4,5.1 6.7,5.3'],
+  o: [5.1, '~2.6,6 .6,4.9 .3,2.4 1.6,.2 3.7,.2 5,2.2 4.6,4.8 2.4,6'], p: [5, '.5,6 .5,-3.8', '~.5,4.4 2,6.1 4.2,5.4 4.8,3 3.8,.5 2,0 .6,1.2'], l: [1.1, '.5,10 .7,0'], k: [4.6, '.5,10 .5,0', '4,6 .6,2.9 4.5,0'],
+  '!': [1.2, '.7,10 .5,3', '.5,.2 .6,.5'], T: [6, '0,10 6,10', '3,10 3,0'], A: [6, '0,0 3,10 6,0', '1.1,3.6 4.9,3.6'], X: [6, '0,10 6,0', '6,10 0,0'], I: [1.2, '.6,10 .6,0'], ' ': [3.4]
+};
+const write = (S, str, cx, base, u, w, cols, gap = 1.7) => {
+  const wd = [...str].reduce((n, c) => n + GL[c][0] + gap, -gap); let x = cx - wd * u / 2, n = 0;
+  for (const c of str) {
+    const [cw, ...st] = GL[c], dy = (S.r() - .5) * u * .9, tilt = (S.r() - .5) * .07;
+    for (const s of st) { const cv = s[0] === '~', p = s.slice(cv ? 1 : 0).split(' ').map(q => { const [a, b] = q.split(',').map(Number); return [x + (a + b * tilt) * u, base + dy - b * u]; }); S.line(cols[n % cols.length], w, p, { c: cv }); }
+    if (st.length) n++; x += (cw + gap) * u;
+  }
+};
+
+/* ---------- Things to draw ---------- */
+const RED = '#ff4a4a', GRN = '#3fc56b', YEL = '#ffd23f', BLU = '#5aa9ff', PNK = '#ff86b8', WHT = '#f6f4ee', ORG = '#ff8f3d', VIO = '#b79bff', MINT = '#5fdcae', TEAL = '#7fe0dc', NIGHT = '#2c46b4', BRN = '#a8683a', GRY = '#8b8fa3', DKG = '#1f8a4c';
+const BRIGHT = [RED, YEL, GRN, BLU, PNK, WHT];
+
+const taxi = (seed, layer, o) => {
+  const S = sketch(seed, layer, o), body = [[8, 96], [9, 71], [40, 64], [64, 36], [140, 36], [168, 64], [212, 70], [221, 96]], w1 = [[60, 62], [74, 42], [100, 42], [100, 62]], w2 = [[108, 62], [108, 42], [136, 42], [156, 62]];
+  const wh = [55, 172].map(x => ring(x, 99, 16));
+  for (const c of [w1, w2, ...wh]) S.cut(c);
+  S.fill(YEL, 8, body, 5.4, .12);
+  S.cuts.length = 0;
+  S.line(YEL, 6, body, { shut: 1 }).line(TEAL, 4, w1, { shut: 1 }).line(TEAL, 4, w2, { shut: 1 });
+  S.fill(TEAL, 3, w1, 9, -.9).fill(TEAL, 3, w2, 9, -.9);
+  for (const p of wh) S.line(WHT, 5, p, { c: 1 }); S.dab(GRY, 9, 55, 99).dab(GRY, 9, 172, 99);
+  for (let x = 84; x < 146; x += 13) S.dab('#20222b', 6, x, 72, 4, 0);
+  write(S, 'TAXI', 113, 94, 1.3, 3, ['#20222b'], 2);
+  const tree = [[46, 24], [60, 9], [72, 14], [92, 3], [104, 11], [126, 4], [138, 13], [162, 9], [192, 23], [160, 31], [140, 28], [124, 35], [104, 29], [90, 35], [72, 29], [60, 34]];
+  S.line(BRN, 6, [[30, 22], [46, 22]]).fill(GRN, 6, tree, 6, 1.2).line(DKG, 4, tree, { shut: 1 });
+  S.line(RED, 4, [[82, 5], [80, 36]]).line(RED, 4, [[132, 6], [134, 36]]);
+  S.dab(YEL, 8, 219, 80, 7, 1.5).dab(RED, 7, 10, 80, 7, 1.5);
+  S.back = [[8, 98], [9, 70], [40, 62], [46, 24], [60, 9], [92, 3], [126, 4], [162, 9], [192, 23], [164, 34], [170, 64], [214, 70], [221, 98], [190, 98], [172, 116], [154, 98], [73, 98], [55, 116], [37, 98]];
+  return S;
+};
+const kid = (seed, layer, [coat, hat, skin, legs], o) => {
+  const S = sketch(seed, layer, o), body = [[28, 40], [52, 40], [61, 75], [19, 75]], cap = [[27, 21], [30, 9], [40, 3], [50, 9], [53, 21]];
+  S.line(skin, 3.4, ring(40, 26, 11), { c: 1 }).fill(skin, 4, ring(40, 27, 9), 4.5, 0);
+  S.fill(hat, 5, cap, 5, .1).line(hat, 4, cap, { shut: 1 }).dab(WHT, 8, 40, 1, 3);
+  S.fill(coat, 5, body, 5.5, .2).line(coat, 4, body, { shut: 1 });
+  S.line(coat, 6.5, [[30, 46], [18, 52], [7, 49]], { c: 1 }).line(coat, 6.5, [[50, 46], [62, 54], [74, 57]], { c: 1 });
+  S.dab(hat, 7, 5, 48, 3).dab(hat, 7, 76, 58, 3).line(hat, 5, [[30, 39], [50, 39]]);
+  S.line(legs, 5, [[33, 77], [28, 97]]).line(legs, 5, [[47, 77], [58, 91]]);
+  S.line(WHT, 3.4, [[19, 102], [36, 101]]).line(WHT, 3.4, [[52, 97], [67, 91]]);
+  S.dab('#20222b', 2.6, 36, 27, 1).dab('#20222b', 2.6, 44, 27, 1);
+  S.back = [[26, 24], [30, 7], [50, 7], [54, 24], [52, 38], [62, 76], [18, 76], [28, 38]];
+  return S;
+};
+
+/* ---------- New York, Christmas night ---------- */
+const scene = () => {
+  const S = sketch(41, 0), { line, fill, dab, r } = S, lights = [], win = [], G = 905;
+  const poly = {
+    wtc: [[300, G], [308, 420], [326, 330], [374, 330], [392, 420], [400, G]], brick: [[408, G], [408, 585], [500, 585], [500, G]],
+    esb: [[640, G], [640, 560], [660, 560], [660, 400], [676, 400], [676, 300], [692, 300], [692, 246], [748, 246], [748, 300], [764, 300], [764, 400], [780, 400], [780, 560], [800, 560], [800, G]],
+    chr: [[818, G], [818, 420], [828, 420], [828, 360], [836, 306], [862, 262], [888, 306], [896, 360], [896, 420], [906, 420], [906, G]], pink: [[916, G], [916, 610], [984, 610], [984, G]]
+  };
+  const tree = []; const tx = 560, tiers = [[455, 0], [548, 74], [532, 46], [650, 120], [632, 82], [752, 166], [734, 118], [868, 206]];
+  tiers.forEach(([y, w]) => tree.push([tx + w, y])); [...tiers].reverse().forEach(([y, w]) => w && tree.push([tx - w, y]));
+  const robe = [[112, 772], [128, 660], [122, 575], [140, 548], [192, 548], [212, 575], [204, 660], [222, 772]], ped = [[100, 776], [232, 776], [246, 900], [86, 900]];
+  const lady = [[70, 440], [58, 420], [70, 350], [125, 350], [130, 420], [118, 440], [134, 520], [100, 470], [165, 420], [236, 470], [212, 540], [250, 580], [240, 640], [214, 660], [224, 772], [250, 905], [82, 905], [110, 772], [126, 660], [118, 575], [84, 450]];
+  const moon = curve([[218, 92], [168, 88], [128, 122], [122, 172], [152, 212], [200, 218], [232, 196], [196, 190], [172, 160], [180, 118], [218, 92]]);
+
+  /* moon and stars */
+  line(YEL, 7, moon); fill(YEL, 8, moon, 10, -.7);
+  for (const [x, y, s] of [[60, 70, 12], [320, 80, 14], [420, 190, 11], [540, 90, 13], [600, 250, 10], [470, 330, 11], [810, 110, 13], [930, 70, 11], [950, 230, 13], [60, 270, 10], [262, 300, 11], [560, 372, 0], [796, 214, 9]]) if (s) { line(WHT, 4, [[x - s, y], [x + s, y]], { amp: 1 }); line(WHT, 4, [[x, y - s], [x, y + s]], { amp: 1 }); if (s > 11) line(WHT, 3, [[x - s * .6, y - s * .6], [x + s * .6, y + s * .6]], { amp: 1 }); }
+
+  /* tall buildings, drawn around whatever stands in front */
+  S.cut(tree).cut([[tx - 34, 860], [tx + 34, 860], [tx + 46, G], [tx - 46, G]]);
+  const win4 = (x0, x1, y0, y1, dx, dy, col, w = 6) => { for (let y = y0; y < y1; y += dy) for (let x = x0; x < x1; x += dx) { if (S.cuts.some(c => inside(x, y, c))) continue; if (r() < .8) dab(col, w, x, y, 7, 1.57); else win.push([x, y]); } };
+  line(BLU, 6, poly.wtc); line(BLU, 5, [[326, 330], [350, 900]]); line(BLU, 5, [[374, 330], [350, 900]]); line(BLU, 6, [[350, 330], [350, 226]]); dab(RED, 9, 350, 218, 4);
+  for (let y = 380; y < 890; y += 34) line(BLU, 3, [[y < 420 ? 316 : 308, y], [y < 420 ? 384 : 392, y + 4]], { fast: 2 });
+  line(ORG, 6, poly.brick); fill(ORG, 3, poly.brick, 26, 0); win4(426, 494, 616, 890, 24, 38, YEL);
+  line(BRN, 5, [[434, 583], [440, 556]]); line(BRN, 5, [[476, 583], [470, 556]]); fill(BRN, 6, [[432, 556], [478, 556], [478, 516], [432, 516]], 8, 1.4); line(BRN, 5, [[426, 516], [455, 488], [484, 516]], { shut: 1 });
+  line(VIO, 6, poly.esb); fill(RED, 6, [[694, 298], [746, 298], [746, 250], [694, 250]], 9, 0); fill(GRN, 6, [[678, 396], [762, 396], [762, 304], [678, 304]], 13, 0);
+  line(VIO, 6, [[704, 244], [712, 206], [728, 206], [736, 244]]); line(VIO, 5, [[720, 206], [720, 120]]); dab(RED, 9, 720, 112, 4);
+  win4(676, 780, 424, 560, 22, 32, YEL); win4(656, 800, 584, 895, 22, 34, YEL);
+  line(TEAL, 6, poly.chr); for (const [k, y] of [[26, 352], [19, 324], [12, 298]]) line(TEAL, 5, curve([[862 - k, y + 12], [862 - k * .7, y - 12], [862, y - 24], [862 + k * .7, y - 12], [862 + k, y + 12]])); line(TEAL, 5, [[862, 262], [862, 176]]);
+  win4(838, 900, 440, 895, 24, 36, YEL);
+  line(PNK, 6, poly.pink); for (let x = 934; x < 980; x += 17) line(PNK, 3, [[x, 616], [x, 896]], { fast: 2 }); for (let y = 650; y < 890; y += 40) line(PNK, 3, [[920, y], [980, y]], { fast: 2 });
+
+  /* night sky coloured in around it all */
+  const all = [...Object.values(poly).map(p => p), lady, moon.map(([x, y]) => [x + (x - 170) * .1, y + (y - 155) * .1]), [[505, 455], [505, 370], [615, 370], [615, 455]]];
+  all.forEach(p => S.cut(p)); fill(NIGHT, 9, [[16, 18], [984, 18], [984, 842], [16, 836]], 21, -.32, { fast: 9, amp: 4 }); S.cuts.length = 2;
+
+  /* the harbour and Lady Liberty in a scarf */
+  S.cut(ped); fill(BLU, 6, [[14, 846], [296, 846], [296, 902], [14, 902]], 13, .04, { amp: 4 }); S.cuts.length = 2;
+  line('#e2cfa4', 6, ped, { shut: 1 }); for (const y of [806, 838, 870]) line('#e2cfa4', 4, [[98 - (y - 776) * .1, y], [234 + (y - 776) * .1, y]]);
+  fill(MINT, 6, robe, 17, 1.25); line(MINT, 7, robe); for (const [a, b] of [[142, 134], [165, 168], [188, 202]]) line('#2fa77d', 5, [[a, 640], [b, 768]]);
+  line(MINT, 7, [[124, 582], [100, 520], [86, 446]]); line(MINT, 7, [[142, 548], [122, 500], [108, 444]]);
+  line(MINT, 6, [[78, 444], [116, 444], [124, 424], [70, 424]], { shut: 1 }); fill(MINT, 5, [[78, 444], [116, 444], [124, 424], [70, 424]], 7, 0);
+  line(MINT, 6, ring(167, 508, 25, 28), { c: 1 }); dab(WHT, 4, 158, 504, 3).dab(WHT, 4, 176, 504, 3); line(PNK, 3.6, [[157, 517], [167, 523], [177, 517]], { c: 1, amp: 1 });
+  line(MINT, 7, [[138, 490], [167, 478], [196, 490]], { c: 1 }); for (let i = 0; i < 7; i++) { const a = -2.75 + i * .4; line(MINT, 5.5, [[167 + Math.cos(a) * 32, 494 + Math.sin(a) * 24], [167 + Math.cos(a) * 66, 494 + Math.sin(a) * 62]], { amp: 1 }); }
+  const tab = [[204, 586], [240, 574], [250, 634], [214, 646]]; line('#e2cfa4', 5, tab, { shut: 1 }); for (const y of [594, 610, 626]) line('#e2cfa4', 3, [[214, y + 3], [240, y - 5]], { amp: 1 });
+  fill(RED, 7, [[138, 538], [196, 538], [198, 556], [136, 556]], 7, .05); line(RED, 9, [[186, 552], [200, 584], [192, 612]], { c: 1 }); for (const x of [186, 193, 200]) line(RED, 3, [[x, 612], [x - 2, 624]], { amp: .6 });
+
+  /* the tree */
+  S.cuts.length = 0;
+  fill(BRN, 8, [[tx - 16, 868], [tx + 16, 868], [tx + 16, 884], [tx - 16, 884]], 8, 1.5); fill(RED, 8, [[tx - 40, 882], [tx + 40, 882], [tx + 32, G + 4], [tx - 32, G + 4]], 8, 0);
+  fill(DKG, 10, tree, 15, .5, { fast: 4 }); fill(GRN, 7, tree, 19, -.55, { fast: 4 }); line(GRN, 7, tree, { shut: 1 });
+  for (const [y, w, d] of [[545, 52, 14], [625, 82, 20], [712, 118, 24], [800, 150, 28]]) line(YEL, 5, [[tx - w, y - 8], [tx - w * .4, y + d], [tx + w * .4, y + d * .8], [tx + w, y - 14]], { c: 1 });
+  let n = 0; for (const [y, w, k] of [[512, 24, 2], [582, 58, 3], [612, 40, 2], [668, 78, 4], [700, 40, 2], [752, 112, 4], [776, 60, 3], [838, 154, 6]]) for (let i = 0; i < k; i++) { const x = tx - w + 2 * w * i / (k - 1) + (r() - .5) * 12, yy = y + (r() - .5) * 12, c = BRIGHT[n++ % 6]; line(c, 6, ring(x, yy, 6, 6, 8), { c: 1, amp: .8 }); lights.push([x, yy, c]); }
+  const star = Array.from({ length: 10 }, (_, i) => { const a = -1.571 + i * .6283, q = i % 2 ? 17 : 42; return [tx + Math.cos(a) * q, 420 + Math.sin(a) * q]; });
+  fill(YEL, 7, star, 7, .3); line(YEL, 6, star, { shut: 1, amp: 1.2 });
+
+  /* presents, snowy ground, road, rink */
+  for (const [x, w, h, c, b] of [[418, 58, 44, RED, WHT], [668, 48, 58, BLU, YEL], [724, 62, 36, PNK, GRN]]) { const p = [[x, G], [x, G - h], [x + w, G - h], [x + w, G]]; fill(c, 6, p, 8, .3); line(c, 5, p, { shut: 1 }); line(b, 5, [[x + w / 2, G - h], [x + w / 2, G]], { amp: 1 }); line(b, 5, [[x + w / 2 - 14, G - h - 13], [x + w / 2, G - h], [x + w / 2 + 14, G - h - 13]], { amp: 1 }); }
+  fill(WHT, 8, [[10, G + 4], [990, G + 4], [990, G + 26], [10, G + 26]], 10, .012, { amp: 4 });
+  for (let x = 30; x < 980; x += 96) line(YEL, 6, [[x, 970], [x + 46, 969]]);
+  line(GRY, 6, [[10, 1008], [500, 1004], [990, 1009]]);
+  const rink = ring(500, 1103, 474, 78, 40); line(TEAL, 8, rink); fill('#9fd8ff', 5, ring(500, 1103, 455, 66, 30), 17, .03, { fast: 5, amp: 3 });
+  line(WHT, 4, [[180, 1110], [330, 1142], [520, 1120], [700, 1146], [830, 1108]], { c: 1 }); line(WHT, 4, [[260, 1072], [420, 1090], [600, 1066], [760, 1084]], { c: 1 });
+  return { strokes: S.out, lights, win };
+};
+
+/* Moving things live on their own small sheets, in two slightly different drawings that alternate. */
+const KIDS = [[[RED, GRN, '#f0b98d', BLU], 2.75, .30], [[BLU, YEL, '#8a5a3c', PNK], 4.1, .24], [[PNK, VIO, '#e3a06f', WHT], 5.6, .34], [[GRN, RED, '#ffd2ad', ORG], 1.05, .27], [[ORG, BLU, '#b97a4e', TEAL], .15, .30]];
+const kidK = 1.12, taxiK = 1.02;
+const flame = seed => { const S = sketch(seed, 1), w = (S.r() - .5) * 10; S.fill(ORG, 7, curve([[24, 66], [10, 44], [30 + w, 6], [50, 44], [36, 66]]), 8, .2).fill(YEL, 7, curve([[26, 62], [20, 46], [30 + w * .5, 24], [40, 46], [34, 62]]), 6, .4); return S.out; };
+
+const G2 = c => c.getContext('2d');
+const pic = $('pic'), pg = G2(pic), base = mk(W, H), bg = G2(base);
+let P = null;
+const buildPic = () => {
+  const s = scene(), sheets = [], list = s.strokes.slice();
+  const sheet = (w, h, make, x, y, k) => {
+    const o = { x, y, w, h, c: [mk(w, h), mk(w, h)], b: null }; sheets.push(o);
+    const a = make(11 + sheets.length, sheets.length), b = make(71 + sheets.length, sheets.length); o.late = b.out;
+    if (a.back) for (const c of o.c) { const g = G2(c); g.fillStyle = PAPER; g.beginPath(); a.back.forEach(([px, py]) => g.lineTo(px * k + 8, py * k + 8)); g.fill(); }
+    list.push(...a.out); return o;
+  };
+  const tk = taxiK, car = sheet(260, 140, (q, l) => taxi(q, l, { ox: 8, oy: 8, k: tk, amp: 1, lw: .8 }), 96, 868, tk);
+  const kids = KIDS.map(([col, a, v], i) => { const o = sheet(106, 134, (q, l) => kid(q * 3, l, col, { ox: 8, oy: 8, k: kidK, amp: .8, lw: .95 }), 0, 0, kidK); return Object.assign(o, { a, v: v * (i % 2 ? -1 : 1) }); });
+  const at = (o, t) => { const a = o.a + o.v * t; return [500 + Math.cos(a) * 395, 1098 + Math.sin(a) * 52, -Math.sin(a) * o.v > 0]; };
+  for (const o of kids) { const [x, y] = at(o, 0); o.x = x - 53; o.y = y - 118; }
+  const flames = [1, 2, 3].map(q => { const c = mk(60, 72); ink(G2(c), flame(q)); return c; });
+  let total = 0; for (const q of list) { q.t0 = total; total += (6 + Math.pow(q.len, .8)) / q.fast; q.t1 = total; }
+  return { ...s, list, sheets, car, kids, at, flames, total, i: 0, j: 1, clock: 0, done: false, t: 0 };
+};
+const glow = new Map();
+const halo = c => { if (!glow.has(c)) { const s = mk(80, 80), g = G2(s), d = g.createRadialGradient(40, 40, 2, 40, 40, 38); d.addColorStop(0, c + 'cc'); d.addColorStop(.3, c + '55'); d.addColorStop(1, c + '00'); g.fillStyle = d; g.fillRect(0, 0, 80, 80); glow.set(c, s); } return glow.get(c); };
+const flakes = (() => { const r = mulberry(99); return Array.from({ length: 120 }, () => ({ x: r() * W, y: r() * H, v: 34 + r() * 60, s: r() * 3 | 0, p: r() * 6.3 })); })();
+const bits = [0, 1, 2].map(i => { const c = mk(22, 22), S = sketch(5 + i, 0); S.dab(WHT, 4 + i * 2.6, 11, 11, 3); S.dab(WHT, 3 + i * 2, 11, 11, 4); ink(G2(c), S.out); return c; });
+const snow = (g, t, amt = 1) => { for (let i = 0; i < flakes.length * amt; i++) { const f = flakes[i]; g.drawImage(bits[f.s], (f.x + Math.sin(t * .8 + f.p) * 22 + W) % W - 11, (f.y + f.v * t) % (H + 24) - 22); } };
+
+const crayon = (g, x, y, col) => {
+  g.save(); g.translate(x, y); g.rotate(.62);
+  g.fillStyle = '#0006'; g.fillRect(-10, -150, 44, 128);
+  g.fillStyle = col; g.beginPath(); g.moveTo(-5, -3); g.lineTo(5, -3); g.lineTo(15, -36); g.lineTo(-15, -36); g.fill(); g.fillRect(-20, -200, 40, 165);
+  g.fillStyle = '#00000038'; g.fillRect(8, -200, 12, 165); g.fillStyle = '#17181f'; for (const q of [-64, -178]) g.fillRect(-20, q, 40, 7); g.fillStyle = '#ffffff50'; g.fillRect(-14, -160, 6, 90);
+  g.restore();
+};
+const LEN = 24; /* seconds the drawing takes */
+const advance = (Q, target, ctxOf) => { while (Q.i < Q.list.length) { const s = Q.list[Q.i], f = (target - s.t0) / (s.t1 - s.t0), n = Math.min(s.p.length, 1 + Math.floor(Math.max(0, f) * s.p.length)); const c = ctxOf(s); for (; Q.j < n; Q.j++) seg(c, s, Q.j); if (f < 1) return s.p[Math.min(Q.j, s.p.length) - 1]; Q.i++; Q.j = 1; } return null; };
+const layerCtx = s => s.layer ? G2(P.sheets[s.layer - 1].c[0]) : bg;
+
+const paintPic = () => {
+  const t = P.t, tick = Math.floor(t * 4), started = P.i, live = P.done;
+  pg.clearRect(0, 0, W, H); pg.drawImage(base, 0, 0);
+  if (live) {
+    P.win.forEach(([x, y], i) => { if (Math.sin(t * .5 + i * 2.4) > -.2) { pg.fillStyle = YEL; pg.globalAlpha = .85; pg.fillRect(x - 3, y - 6, 6, 11); pg.globalAlpha = 1; } });
+    P.lights.forEach(([x, y, c], i) => { if ((i + Math.floor(t * 1.6)) % 3) pg.drawImage(halo(c), x - 40, y - 40); });
+    const z = 170 + 26 * Math.sin(t * 2.4); pg.drawImage(halo(YEL), 560 - z / 2, 420 - z / 2, z, z);
+    pg.drawImage(halo(ORG), 97 - 55, 388 - 55, 110, 110); pg.drawImage(P.flames[tick % 3], 67, 356);
+  }
+  const f = live ? tick % 2 : 0, put = (o, x, y, m) => { pg.save(); pg.translate(x + (m ? o.w : 0), y); if (m) pg.scale(-1, 1); pg.drawImage(o.c[f], 0, 0); pg.restore(); };
+  const begun = o => live || P.i < P.list.length && P.list[P.i].layer >= P.sheets.indexOf(o) + 1;
+  if (begun(P.car)) { const run = live ? 96 + 260 + 130 * Math.max(0, t - .6) : 356; put(P.car, run % (W + 280) - 260, P.car.y + (f ? 1.5 : 0)); }
+  P.kids.filter(begun).map(o => [o, ...P.at(o, live ? t : 0)]).sort((a, b) => a[2] - b[2]).forEach(([o, x, y, right]) => put(o, x - 53, y - 118, !right));
+  if (live) snow(pg, t, Math.min(1, t / 5));
+};
+const finishPic = () => { advance(P, P.total + 1, layerCtx); P.done = true; P.t = STILL ? 6 : 0; for (const o of P.sheets) ink(G2(o.c[1]), o.late); paintPic(); };
+const startPic = () => { bg.clearRect(0, 0, W, H); P = buildPic(); if (STILL) finishPic(); };
+
+/* ---------- Greeting ---------- */
+const greet = G2($('greet')), gbase = mk(W, H), gb = G2(gbase); let Q = null;
+const startGreet = () => {
+  gb.clearRect(0, 0, W, H); const S = sketch(23, 0, { amp: 2.2 }), wire = [], bulbs = [];
+  for (let i = 0; i <= 40; i++) { const x = 20 + i * 24; wire.push([x, 34 + 34 * Math.abs(Math.sin((x - 20) / 960 * Math.PI * 3))]); }
+  S.line(GRN, 5, wire, { fast: 2 });
+  for (let i = 2; i < 40; i += 3) { const [x, y] = wire[i], c = BRIGHT[bulbs.length % 5], b = curve([[x - 4, y + 4], [x - 11, y + 20], [x, y + 35], [x + 11, y + 20], [x + 4, y + 4]]); S.fill(c, 6, b, 6, .2); bulbs.push([x, y + 20, c]); }
+  write(S, 'Merry Christmas', 500, 192, 8.5, 10, BRIGHT);
+  write(S, 'and', 500, 247, 3.7, 5.5, [WHT]); write(S, 'Happy Holidays', 500, 328, 6.5, 8, [YEL, PNK, BLU, RED, GRN, WHT]);
+  const E = sketch(29, 0, { amp: 3 }), env = [[180, 724], [820, 724], [820, 1118], [180, 1118]], heart = curve([[500, 905], [462, 868], [470, 832], [500, 846], [530, 832], [538, 868], [500, 905]]);
+  if (hasLetter) {
+    E.fill('#c93a45', 9, [[186, 716], [500, 512], [814, 716]], 26, .3).line(RED, 9, [[180, 722], [500, 506], [820, 722]]);
+    E.cut(heart).fill(RED, 12, env, 15, -.35).line('#ff8a8a', 9, env, { shut: 1 }).line('#ff8a8a', 7, [[186, 1110], [500, 890], [814, 1110]]);
+    E.cuts.length = 0; E.fill(YEL, 8, heart, 8, .4).line(YEL, 7, heart);
+    if (sending) ink(gb, E.out); else S.out.push(...E.out);
+  }
+  let total = 0; for (const q of S.out) { q.t0 = total; total += (14 + Math.pow(q.len, .8)) / q.fast; q.t1 = total; }
+  Q = { list: S.out, total, i: 0, j: 1, clock: 0, t: 0, bulbs, done: false }; if (STILL) finishGreet();
+};
+const paintGreet = () => { greet.clearRect(0, 0, W, H); greet.drawImage(gbase, 0, 0); if (Q.done) Q.bulbs.forEach(([x, y, c], i) => { if ((i + Math.floor(Q.t * 1.6)) % 3) greet.drawImage(halo(c), x - 40, y - 40); }); };
+const finishGreet = () => { advance(Q, Q.total + 1, () => gb); Q.done = true; paintGreet(); if (!sending) letterOut(); };
+
+/* ---------- Cover ---------- */
+const face = G2($('face')), covers = [0, 1].map(v => {
+  const c = mk(W, H), g = G2(c), S = sketch(31, 0, { amp: 3 });
+  write(S, 'Ho ho', 470, 222, 15.5, 16, [RED, WHT, GRN, YEL], 2); write(S, 'honk!', 545, 412, 15.5, 16, [PNK, YEL, BLU, RED, WHT], 2);
+  S.fill(WHT, 11, [[30, 828], [970, 828], [970, 866], [30, 866]], 14, .01, { amp: 5 });
+  ink(g, S.out); ink(g, taxi(v ? 77 : 12, 0, { ox: 130, oy: 454, k: 3.25, amp: 2.6, lw: 2.35 }).out); return c;
+});
+let ct = 0; const paintFace = () => { face.clearRect(0, 0, W, H); face.drawImage(covers[STILL ? 0 : Math.floor(ct * 3) % 2], 0, 0); snow(face, ct + 3, .75); };
+
+/* ---------- Clock ---------- */
+let open = false, last = 0, hold = 0, beat = 0;
+const loop = now => {
+  requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; beat += dt;
+  const step = beat >= .08; const b = beat; if (step) beat = 0;
+  if (!open || hold > 0) { if (step) { ct += b; paintFace(); } if (open) hold -= dt; return; }
+  if (!P.done) { P.clock += dt; const tip = advance(P, P.clock / LEN * P.total, layerCtx); if (!tip) finishPic(); else { paintPic(); const s = P.list[P.i], o = s.layer && P.sheets[s.layer - 1]; crayon(pg, tip[0] + (o ? o.x : 0), tip[1] + (o ? o.y : 0), s.col); } }
+  else if (step) { P.t += b; paintPic(); }
+  if (!Q.done) { Q.clock += dt; const tip = advance(Q, Q.clock / 8 * Q.total, () => gb); if (!tip) finishGreet(); else { paintGreet(); crayon(greet, tip[0], tip[1], Q.list[Q.i].col); } }
+  else if (step) { Q.t += b; paintGreet(); }
+};
+
+/* ---------- Personal links ----------
+   A link carries the whole letter, so the text is squeezed first to keep links short:
+   a small text predictor, warmed up on WARM below, feeds an arithmetic coder. The same page packs and unpacks,
+   so changing WARM or pack() breaks links already sent. Only + - * / are used, so every browser agrees. */
+const WARM = `Maya|Merry Christmas and happy holidays! Wishing you and your family a wonderful Christmas and a happy new year.|Alex~Mom and Dad|Merry Christmas! Thank you for everything you do for us. We love you so much and can't wait to see you soon.|Love, Sarah~Grandma|I miss you! I hope you have a cozy Christmas with lots of cookies and hot cocoa. See you in January. Lots of love.|Emma~The Johnson family|Wishing you peace, joy and good health this holiday season and all through the new year.|The Lee family~David|It was great working with you this year. Thank you for all your help with the project. I hope you get some rest over the break and I'm looking forward to working together again next year. Best wishes for 2027!|Michael~Anna|Happy holidays to you and the kids! Hope you're having a great time in New York. Let's catch up when you're back. Give everyone a big hug from me.|Your friend, Chris~James and Laura|Thinking of you this Christmas. It has been a long year, and I'm so grateful for our friendship. I can't believe it's already December! Hope to see you both very soon.|With love, Jen~Dear Daniel|Thanks for being such a good friend. You made this year so much better. Have a very merry Christmas, stay warm and enjoy the snow! Let's get together for dinner in the new year.|Tom~Sweetheart|I love you more every year. Here's to another year of adventures together. Merry Christmas, my love.|xoxo, me~Dr. Smith|Thank you for your support and mentorship this year. It means a lot to me. Wishing you and your loved ones a joyful holiday and a happy and healthy new year.|Best, Kevin~Everyone|What a year! I am so proud of the team and of all that we have done. Please take some time off, eat too much and have fun with your families. Cheers!|Rachel~Uncle Joe|Sorry we can't be there this year. We'll be thinking about you on Christmas morning. Save us a piece of the pie! We would love to visit in the spring.|Ben, Lily and the kids~`;
+const pack = (() => {
+  const T = [1, 2, 3, 6, 10, 16, 27, 45, 73, 120, 194, 310, 488, 747, 1101, 1546, 2047, 2549, 2994, 3348, 3607, 3785, 3901, 3975, 4022, 4050, 4068, 4079, 4085, 4089, 4092, 4093, 4094, 4095];
+  const squash = d => { d = Math.max(-2047, Math.min(2047, Math.floor(d))) + 2048; const i = d >> 7, w = d & 127; return (T[i] * (128 - w) + T[i + 1] * w) / 128; };
+  const st = []; for (let x = -2047; x < 2048; x++) { const v = Math.floor(squash(x)); while (st.length <= v) st.push(x); } while (st.length < 4097) st.push(2047);
+  const model = () => {
+    const m = new Map(), N = 7, ws = new Map(); let c0 = 1, h = [], word = '', keys = [], slots, x, w, p;
+    const ctx = () => { const s = String.fromCharCode(...h); keys = [0, 1, 2, 3, 4, 6].map(n => n + '\t' + s.slice(-n || s.length)); keys.push('w\t' + word); };
+    ctx();
+    return {
+      p() {
+        slots = keys.map(k => { k += '\t' + c0; let s = m.get(k); if (!s) m.set(k, s = [.5, 0]); return s; });
+        let top = 0; x = slots.map(([q, n], i) => { if (!n) return 0; if (i < 6) top = i; return st[Math.round(q * 4096)] / 256 * (n > 2 ? 1.25 : n > 1 ? 1 : .75); });
+        w = ws.get(top); if (!w) ws.set(top, w = Array(N).fill(.32));
+        let d = 0; for (let i = 0; i < N; i++) d += x[i] * w[i];
+        p = squash(d * 256) / 4096; return Math.max(24, Math.min(65512, Math.round(p * 65536)));
+      },
+      up(b) {
+        for (let i = 0; i < N; i++) { w[i] += x[i] * (b - p) * .02; const s = slots[i]; s[0] += (b - s[0]) / (s[1] + 1.4); if (s[1] < 12) s[1]++; }
+        c0 = c0 * 2 + b;
+        if (c0 > 255) { const c = c0 & 255; c0 = 1; h.push(c); if (h.length > 6) h.shift(); const l = c | 32; word = l > 96 && l < 123 || c > 127 ? word + String.fromCharCode(l) : ''; ctx(); }
+      }
+    };
+  };
+  const bytes = s => new TextEncoder().encode(s), warm = () => { const M = model(); for (const c of bytes(WARM)) for (let i = 7; i >= 0; i--) { M.p(); M.up(c >> i & 1); } return M; };
+  const F = 2 ** 32, B = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+  const clean = s => s.replace(/~/g, '-').replace(/\|/g, '/').trim();
+  return {
+    in(a) {
+      const M = warm(), out = []; let lo = 0, hi = F - 1;
+      for (const c of bytes(a.map(clean).join('|') + '~')) for (let i = 7; i >= 0; i--) {
+        const b = c >> i & 1, mid = lo + Math.floor((hi - lo) * M.p() / 65536); if (b) hi = mid; else lo = mid + 1; M.up(b);
+        while (Math.floor(lo / 2 ** 24) === Math.floor(hi / 2 ** 24)) { out.push(Math.floor(lo / 2 ** 24)); lo = lo % 2 ** 24 * 256; hi = hi % 2 ** 24 * 256 + 255; }
+      }
+      for (let k = 3; k >= 0; k--) { const u = 256 ** k, v = Math.ceil(lo / u) * u; if (v <= hi) { for (let j = 3; j >= k; j--) out.push(Math.floor(v / 256 ** j) % 256); break; } }
+      while (out.length && !out[out.length - 1]) out.pop();
+      let n = 1n, s = ''; for (const c of out) n = n * 256n + BigInt(c); while (n) { s = B[Number(n % 62n)] + s; n /= 62n; } return s;
+    },
+    out(s) {
+      let n = 0n; for (const c of s) { const i = B.indexOf(c); if (i < 0) return null; n = n * 62n + BigInt(i); }
+      const src = []; while (n > 1n) { src.unshift(Number(n % 256n)); n /= 256n; } if (n !== 1n) return null;
+      const M = warm(), o = []; let k = 0, lo = 0, hi = F - 1, x = 0; const next = () => src[k++] ?? 0; for (let i = 0; i < 4; i++) x = x * 256 + next();
+      while (o.length < 5000) {
+        let c = 0; for (let i = 0; i < 8; i++) {
+          const mid = lo + Math.floor((hi - lo) * M.p() / 65536), b = x <= mid ? 1 : 0; if (b) hi = mid; else lo = mid + 1; M.up(b); c = c * 2 + b;
+          while (Math.floor(lo / 2 ** 24) === Math.floor(hi / 2 ** 24)) { lo = lo % 2 ** 24 * 256; hi = hi % 2 ** 24 * 256 + 255; x = x % 2 ** 24 * 256 + next(); }
+        }
+        if (c === 126) { const a = new TextDecoder().decode(Uint8Array.from(o)).split('|'); return a.length === 3 ? a : null; }
+        o.push(c);
+      }
+      return null;
+    }
+  };
+})();
+
+/* ---------- Who it is for ---------- */
+const enc = a => 'c-' + pack.in(a), dec = h => { try { return pack.out(h.slice(3)); } catch { return null; } };
+const baked = $('baked') ? JSON.parse($('baked').textContent) : null;
+const el = (t, a = {}, ...k) => { const e = Object.assign(document.createElement(t), a); e.append(...k); return e; };
+/* the handwriting font leaves a gap after curly quotes, which phones type by themselves */
+const plain = s => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+const say = (...x) => $('say').replaceChildren(...x);
+let vals = ['', '', ''], sending = false, hasLetter = true, dl = null, wait = 0, later = 0;
+/* says how much to trim when a letter will not fit in a link */
+const tooLong = () => {
+  if (enc(vals).length <= MAX) return false;
+  let lo = 0, hi = vals[1].length; while (lo < hi) { const m = lo + hi + 1 >> 1; if (enc([vals[0], vals[1].slice(0, m), vals[2]]).length <= MAX) lo = m; else hi = m - 1; }
+  say(`A claude.ai link has room for about ${lo} characters of this letter. ${dl ? 'Save the card as a file to send all of it.' : 'Trim it a little to send it this way.'}`); return true;
+};
+const tag = () => { $('tag').textContent = vals[0].trim() ? 'To ' + vals[0].trim() : ''; $('tag').style.fontSize = vals[0].length > 14 ? 'clamp(17px,5.4cqw,32px)' : ''; const who = vals[0].trim().split(/\s+/)[0]; $('link').textContent = who ? `Copy ${who.slice(0, 14)}'s link` : 'Copy the link'; };
+const ROOM = 1000;
+const grow = () => { const e = $('msg'); if (e) { e.style.minHeight = e.style.height = '0'; const h = e.scrollHeight; e.style.height = ''; e.style.minHeight = h + 'px'; $('count').textContent = `${vals[1].length.toLocaleString('en-US')} of 1,000`; } settle(); };
+/* on a phone the letter can hang below the card: push the buttons down by as much; elsewhere it scrolls */
+const settle = () => { const L = $('letter'), n = $('note'), h = $('inside').offsetHeight; $('card').style.marginBottom = L.classList.contains('out') ? Math.max(0, Math.round(L.offsetHeight - h * .685 + 6)) + 'px' : ''; $('more').hidden = sending || n.scrollHeight - n.scrollTop - n.clientHeight < 14; };
+const letterOut = () => { if (!open || !hasLetter) return; $('letter').classList.add('out'); $('letter').inert = false; grow(); };
+const letterIn = () => { clearTimeout(later); $('letter').classList.remove('out'); $('letter').inert = true; $('note').scrollTop = 0; settle(); };
+const note = () => {
+  const box = $('note'); box.replaceChildren();
+  const got = (location.hash.startsWith('#c-') && dec(location.hash)) || baked; sending = !got; if (got) vals = got;
+  if (got) {
+    const [to, msg, from] = got.map(s => plain(s.trim())); hasLetter = !!(msg || from);
+    if (to) box.append(el('div', { className: 'row' }, el('span', { textContent: 'To' }), el('b', { textContent: to })));
+    box.append(el('p', { textContent: msg }));
+    if (from) box.append(el('div', { className: 'row from' }, el('span', { textContent: 'From' }), el('b', { textContent: from })));
+  } else {
+    hasLetter = true;
+    const f = (i, e) => { e.value = vals[i]; e.addEventListener('input', () => { if (plain(e.value) !== e.value) { const c = e.selectionStart; e.value = plain(e.value); e.setSelectionRange(c, c); } vals[i] = e.value; tag(); say(); clearTimeout(wait); wait = setTimeout(tooLong, 700); try { localStorage.setItem('card-draft', JSON.stringify(vals)); } catch {} if (i === 1) grow(); }); return e; };
+    box.append(
+      el('div', { className: 'row' }, el('label', { htmlFor: 'to', textContent: 'To' }), f(0, el('input', { id: 'to', maxLength: 40, placeholder: 'their name', autocomplete: 'off' }))),
+      f(1, el('textarea', { id: 'msg', rows: 1, maxLength: ROOM, placeholder: 'Write your letter here. It can be nice and long.', ariaLabel: 'Your letter' })),
+      el('div', { className: 'row from' }, el('span', { id: 'count', className: 'count' }), el('label', { htmlFor: 'from', textContent: 'From' }), f(2, el('input', { id: 'from', maxLength: 40, placeholder: 'your name', autocomplete: 'off' }))));
+  }
+  $('link').hidden = $('next').hidden = !sending; $('save').hidden = !sending || !dl; tag(); grow();
+};
+$('link').onclick = async () => {
+  clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a letter first.'); if (tooLong()) return;
+  const url = LINK_TO + '#' + enc(vals), who = vals[0].trim() || 'them';
+  try { await navigator.clipboard.writeText(url); say(`Copied. Send it to ${who}.${LINK_TO === CARD_URL ? ' It opens for anyone this card is shared with.' : ''}`); }
+  catch { const i = el('input', { value: url, readOnly: true, ariaLabel: 'Link to copy' }); say('Copy this link:', i); i.select(); }
+};
+$('save').onclick = async () => {
+  const who = vals[0].trim().replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/ +/g, ' '), data = JSON.stringify(vals.map(s => s.trim())).replace(/</g, '\\u003c'), end = '</' + 'script>';
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Christmas card${who ? ' for ' + who : ''}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Patrick+Hand&display=swap"><style id="css">${SRC.css}</style></head><body>${SRC.body}<script id="baked" type="application/json">${data}${end}<script id="js">${SRC.js}${end}</body></html>`;
+  try { await dl.save({ filename: `Christmas card${who ? ' for ' + who : ''}.html`, data: html }); say('Saved. It opens in any web browser on a computer.'); }
+  catch (e) { say(e?.code === 'declined' ? '' : 'That did not save here. Copy the link instead.'); }
+};
+$('next').onclick = () => { vals = ['', '', vals[2]]; try { localStorage.setItem('card-draft', JSON.stringify(vals)); } catch {} note(); say('A fresh card. Who is this one for?'); $('note').scrollTop = 0; $('to').focus(); };
+
+const setOpen = (v, quick = STILL) => {
+  if (v === open) return; open = v; say(); $('card').classList.toggle('quick', quick);
+  $('card').classList.toggle('open', v); $('inside').inert = !v; $('back').inert = !v; $('front').inert = v; letterIn();
+  if (!v) return;
+  hold = quick ? 0 : 1.25; startPic(); startGreet();
+  if (quick) { if (!P.done) finishPic(); if (!Q.done) finishGreet(); letterOut(); }
+  else { pg.clearRect(0, 0, W, H); paintGreet(); if (sending) later = setTimeout(letterOut, 1300); }
+};
+const SRC = { css: $('css').textContent, js: $('js').textContent, body: [...document.body.children].filter(e => e.matches('main,.bar,#say')).map(e => e.outerHTML).join('') };
+const tile = paperTile(); document.querySelectorAll('.page').forEach(e => e.style.backgroundImage = tile);
+$('front').onclick = () => setOpen(true); $('shut').onclick = () => { setOpen(false); $('open').focus(); };
+$('again').onclick = () => { if (!sending) letterIn(); $('card').classList.remove('quick'); startPic(); startGreet(); };
+$('inside').onclick = letterOut; $('more').onclick = () => { const n = $('note'); n.scrollBy({ top: n.clientHeight * .8, behavior: STILL ? 'auto' : 'smooth' }); };
+$('note').addEventListener('scroll', settle, { passive: true }); const ro = new ResizeObserver(grow); ro.observe($('inside'));
+pic.onclick = () => { if (open && !P.done && hold <= 0) finishPic(); };
+addEventListener('hashchange', () => { setOpen(false); note(); });
+
+try { const d = JSON.parse(localStorage.getItem('card-draft')); if (Array.isArray(d)) vals = [0, 1, 2].map(i => String(d[i] ?? '')); } catch {}
+note(); paintFace(); if (!STILL) requestAnimationFrame(loop);
+document.fonts?.ready.then(grow);
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ vals, open })); hot?.ready?.(d => { if (Array.isArray(d?.vals) && sending) { vals = d.vals; note(); } if (d?.open) setOpen(true, true); });
+if (!ON_CLAUDE) dl = { save: async ({ filename, data }) => { const a = el('a', { href: URL.createObjectURL(new Blob([data], { type: 'text/html' })), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3); } }, $('save').hidden = !sending;
+window.claude?.use?.('downloads').then(d => { dl = d; $('save').hidden = !sending || !d; }).catch(() => {});
+}
+</script>
+</body>
+</html>
