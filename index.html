@@ -194,6 +194,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 </main>
 <div class="bar" id="bar">
   <button id="link" class="go" type="button" hidden>Copy the link</button>
+  <button id="mail" type="button" hidden>Copy for email</button>
   <button id="save" type="button" hidden>Save as a file</button>
   <button id="next" type="button" hidden>Next person</button>
   <button id="style" type="button" hidden>Switch to a short card</button>
@@ -863,13 +864,22 @@ const note = () => {
     } else { const add = el('button', { type: 'button', id: 'addgift', textContent: 'Add a gift card' }); add.onclick = () => { gifting = true; note(); showGift(true); }; tuck.append(add); }
   }
   $('col').classList.toggle('hasgift', !!$('env')); $('col').classList.toggle('canadd', !!$('addgift')); showGift(false, false);
-  $('link').hidden = $('next').hidden = $('style').hidden = !sending; $('style').textContent = simple ? 'Switch to a letter' : 'Switch to a short card'; $('save').hidden = !sending || !dl; tag(); grow();
+  $('link').hidden = $('next').hidden = $('style').hidden = !sending; $('style').textContent = simple ? 'Switch to a letter' : 'Switch to a short card'; $('save').hidden = !sending || !dl; $('mail').hidden = !sending || !ON_WEB; tag(); grow();
 };
 $('link').onclick = async () => {
   clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a message first.'); if (noCode() || tooLong()) return;
   const url = LINK_TO + '#' + enc(vals), who = vals[0].trim() || 'them';
   try { await navigator.clipboard.writeText(url); say(`Copied. Send it to ${who}.${LINK_TO === CARD_URL ? ' It opens for anyone this card is shared with.' : ''}`); }
   catch { const i = el('input', { value: url, readOnly: true, ariaLabel: 'Link to copy' }); say('Copy this link:', i); i.select(); }
+};
+/* email shows a bare link, so this copies the cover as a moving picture (email.gif, beside this page) that opens the card */
+$('mail').onclick = async () => {
+  clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a message first.'); if (noCode() || tooLong()) return;
+  const url = LINK_TO + '#' + enc(vals), name = plain(vals[0].trim()), box = el('div'), pic = el('img', { src: SITE_URL + 'email.gif', width: 420, alt: 'Ho ho honk! Santa surfs behind a yellow taxi. Click to open your Christmas card.', style: 'border:0;max-width:100%;height:auto' });
+  box.append(el('a', { href: url }, pic), el('br'), el('a', { href: url, style: 'color:#9b1c3c;font-weight:bold', textContent: name ? 'Open the card for ' + name : 'Open your card' }), el('br'));
+  const done = () => say('Copied. Now paste it into your email.');
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([box.innerHTML], { type: 'text/html' }), 'text/plain': new Blob([url], { type: 'text/plain' }) })]); done(); }
+  catch { box.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.append(box); const sel = getSelection(); sel.selectAllChildren(box); const ok = document.execCommand('copy'); sel.removeAllRanges(); box.remove(); ok ? done() : say('That did not copy here. Use Copy the link instead.'); }
 };
 $('save').onclick = async () => {
   if (noCode()) return;
