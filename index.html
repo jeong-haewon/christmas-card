@@ -872,13 +872,17 @@ $('link').onclick = async () => {
   try { await navigator.clipboard.writeText(url); say(`Copied. Send it to ${who}.${LINK_TO === CARD_URL ? ' It opens for anyone this card is shared with.' : ''}`); }
   catch { const i = el('input', { value: url, readOnly: true, ariaLabel: 'Link to copy' }); say('Copy this link:', i); i.select(); }
 };
-/* email shows a bare link, so this copies the cover as a moving picture (email.gif, beside this page) that opens the card */
+/* writes the whole email: a hello, the cover as a small moving picture (email.gif, beside this page) that opens the card, and a sign-off */
+const EMAIL_LINE = "I've been having fun doing creative stuff with Claude, and I made a little Christmas card.", EMAIL_PICTURE = 260;
 $('mail').onclick = async () => {
   clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a message first.'); if (noCode() || tooLong()) return;
-  const url = LINK_TO + '#' + enc(vals), name = plain(vals[0].trim()), box = el('div'), pic = el('img', { src: SITE_URL + 'email.gif', width: 420, alt: 'Ho ho honk! Santa surfs behind a yellow taxi. Click to open your Christmas card.', style: 'border:0;max-width:100%;height:auto' });
-  box.append(el('a', { href: url }, pic), el('br'), el('a', { href: url, style: 'color:#9b1c3c;font-weight:bold', textContent: name ? 'Open the card for ' + name : 'Open your card' }), el('br'));
+  const url = LINK_TO + '#' + enc(vals), name = plain(vals[0].trim()), me = plain(vals[2].trim()), hi = name ? `Hi ${name},` : 'Hi,', open = name ? 'Open the card for ' + name : 'Open your card';
+  const box = el('div'), row = (...x) => box.append(el('div', {}, ...x)), gap = () => row(el('br'));
+  const pic = el('img', { src: SITE_URL + 'email.gif', width: EMAIL_PICTURE, alt: 'Ho ho honk! Santa surfs behind a yellow taxi. Click to open your Christmas card.', style: `border:0;width:${EMAIL_PICTURE}px;max-width:100%;height:auto` });
+  row(hi); gap(); row(EMAIL_LINE); gap(); row(el('a', { href: url }, pic)); row(el('a', { href: url, style: 'color:#9b1c3c;font-weight:bold', textContent: open })); gap(); row('Thanks,'); if (me) row(me);
+  const words = [hi, '', EMAIL_LINE, '', open + ': ' + url, '', 'Thanks,', me].join('\n').trim();
   const done = () => say('Copied. Now paste it into your email.');
-  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([box.innerHTML], { type: 'text/html' }), 'text/plain': new Blob([url], { type: 'text/plain' }) })]); done(); }
+  try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([box.innerHTML], { type: 'text/html' }), 'text/plain': new Blob([words], { type: 'text/plain' }) })]); done(); }
   catch { box.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.append(box); const sel = getSelection(); sel.selectAllChildren(box); const ok = document.execCommand('copy'); sel.removeAllRanges(); box.remove(); ok ? done() : say('That did not copy here. Use Copy the link instead.'); }
 };
 $('save').onclick = async () => {
