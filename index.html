@@ -103,7 +103,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .env small{font-size:16px}
 .nudge canvas{animation:nudge .5s 3}
 @keyframes nudge{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
-.gift{position:absolute;z-index:3;left:2%;right:2%;bottom:calc(100% - 6px);visibility:hidden;transform-origin:18% 100%;padding:22px 20px 20px 29%;border-radius:12px;background-color:var(--paper);color:var(--chalk);box-shadow:0 10px 30px #000c;display:grid;gap:10px;justify-items:start}
+.gift{position:absolute;z-index:3;left:2%;right:2%;bottom:calc(100% - 6px);visibility:hidden;transform-origin:18% 100%;padding:22px 14px 20px 29%;border-radius:12px;background-color:var(--paper);color:var(--chalk);box-shadow:0 10px 30px #000c;display:grid;gap:10px;justify-items:start}
 .gifted .gift{visibility:visible;animation:lift .8s cubic-bezier(.3,.7,.3,1) both}
 @keyframes lift{0%{transform:translateY(42%) scale(.25);opacity:0}30%{opacity:1}}
 .gifted .letter::after{content:"";position:absolute;inset:0;border-radius:4px;background:#17181fa6;cursor:pointer}
@@ -114,7 +114,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gift canvas{position:absolute}
 .gift .shop{overflow-wrap:anywhere}
 .gift .sum{font-size:1.75em;line-height:1;color:var(--accent);overflow-wrap:anywhere}
-.gift code{font:700 18px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.gift .num{display:grid;gap:1px}
+.gift .num span{font-size:16px;color:var(--accent)}
+.gift code{font:600 clamp(13px,4.1cqw,15px)/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .gift small{font-size:16px}
 .gift button,.gift a.btn{font-size:18px;white-space:normal;line-height:1.1;padding:8px 14px}
 a.btn{display:inline-flex;align-items:center;min-height:46px;border-radius:12px;background:var(--sun);color:#17181f;text-decoration:none}
@@ -814,8 +816,9 @@ const giftFor = ([shop, sum, code, pin]) => {
   const box = el('section', { className: 'gift', ariaLabel: 'Gift card' }), u = link(code);
   box.append(el('span', { className: 'shop', textContent: shop || 'A gift for you' })); if (sum) box.append(el('strong', { className: 'sum', textContent: sum }));
   if (u) box.append(el('a', { className: 'btn', href: u.href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Claim your gift' }), el('small', { textContent: 'Opens ' + u.hostname.replace(/^www\./, '') }));
-  else if (code) { const b = el('button', { type: 'button', className: 'go', textContent: 'Copy the number' }), t = el('code', { textContent: code }); b.onclick = async () => { try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren(t); b.textContent = 'Selected, now copy it'; } }; box.append(t, b); }
-  if (pin) box.append(el('small', {}, 'PIN ', el('code', { textContent: pin })));
+  const line = (label, text) => { const t = el('code', { textContent: text }); box.append(el('div', { className: 'num' }, el('span', { textContent: label }), t)); return t; };
+  const t = code && !u ? line('Card Number', code) : null; if (pin) line('PIN', pin);
+  if (t) { const b = el('button', { type: 'button', className: 'go', textContent: 'Copy the number' }); b.onclick = async () => { try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren(t); b.textContent = 'Selected, now copy it'; } }; box.append(b); }
   return wrap(box);
 };
 const room = () => simple ? 260 : 1000;
@@ -877,9 +880,9 @@ const EMAIL_LINE = "I've been having fun doing creative stuff with Claude, and I
 $('mail').onclick = async () => {
   clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a message first.'); if (noCode() || tooLong()) return;
   const url = LINK_TO + '#' + enc(vals), name = plain(vals[0].trim()), me = plain(vals[2].trim()), hi = name ? `Hi ${name},` : 'Hi,', open = name ? 'Open the card for ' + name : 'Open your card';
-  const box = el('div'), row = (...x) => box.append(el('div', {}, ...x)), gap = () => row(el('br'));
+  const box = el('div'), row = (...x) => box.append(el('div', {}, ...x)), middle = (...x) => box.append(el('div', { align: 'center', style: 'text-align:center' }, ...x)), gap = () => row(el('br'));
   const pic = el('img', { src: SITE_URL + 'email.gif', width: EMAIL_PICTURE, alt: 'Ho ho honk! Santa surfs behind a yellow taxi. Click to open your Christmas card.', style: `border:0;width:${EMAIL_PICTURE}px;max-width:100%;height:auto` });
-  row(hi); gap(); row(EMAIL_LINE); gap(); row(el('a', { href: url }, pic)); row(el('a', { href: url, style: 'color:#9b1c3c;font-weight:bold', textContent: open })); gap(); row('Thanks,'); if (me) row(me);
+  row(hi); gap(); row(EMAIL_LINE); gap(); middle(el('a', { href: url }, pic)); middle(el('a', { href: url, style: 'color:#9b1c3c;font-weight:bold', textContent: open })); gap(); row('Thanks,'); if (me) row(me);
   const words = [hi, '', EMAIL_LINE, '', open + ': ' + url, '', 'Thanks,', me].join('\n').trim();
   const done = () => say('Copied. Now paste it into your email.');
   try { await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([box.innerHTML], { type: 'text/html' }), 'text/plain': new Blob([words], { type: 'text/plain' }) })]); done(); }
