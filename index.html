@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:title" content="A Christmas card for you">
-<meta property="og:description" content="Open it to see New York get drawn in crayon.">
+<meta property="og:description" content="Open it to see New York and Santa Barbara get drawn in crayon.">
 <meta property="og:url" content="https://jeong-haewon.github.io/christmas-card/">
 <meta property="og:image" content="https://jeong-haewon.github.io/christmas-card/preview.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,39 +17,64 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Patrick+Hand&display=swap">
 <style id="css">
-:root{color-scheme:dark;--table:#5b1020;--paper:#17181f;--chalk:#fff3d9;--sun:#ffd23f;--hand:Gaegu,"Patrick Hand","Comic Sans MS",cursive;
-  --w:min(46vw,calc((100svh - 128px)*.8333),600px);--h:calc(var(--w)*1.2)}
+:root{color-scheme:dark;--table:#5b1020;--paper:#1c2a56;--chalk:#fff3d9;--accent:#ffd23f;--dim:#fff3d9c0;--fold:#0a1233b0;--cream:#fff3d9;--sun:#ffd23f;--hand:Gaegu,"Patrick Hand","Comic Sans MS",cursive;
+  --w:min(calc((100vw - 44px)/3),calc((100svh - 128px)*.8333),600px);--h:calc(var(--w)*1.2)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{min-height:100svh;display:grid;align-content:center;justify-items:center;gap:20px;padding:20px 14px;overflow-x:clip;
-  background:radial-gradient(90vmax 70vmax at 50% 30%,#7d1a2d,var(--table) 60%,#430a17) var(--table);color:var(--chalk);font:700 18px/1.35 var(--hand)}
+  background:radial-gradient(90vmax 70vmax at 50% 30%,#7d1a2d,var(--table) 60%,#430a17) var(--table);color:var(--cream);font:700 18px/1.35 var(--hand)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
 
-.card{position:relative;width:calc(var(--w)*2);height:var(--h);perspective:3400px;transition:transform 1.5s cubic-bezier(.6,.05,.25,1),height 1.5s cubic-bezier(.6,.05,.25,1);transform:translateX(-25%)}
-.card.open{transform:none}
+.card{position:relative;width:calc(var(--w)*3);height:var(--h);perspective:3400px}
+.card.open{margin-bottom:var(--x,0px)}
 .page{position:absolute;background-color:var(--paper);background-size:300px;border-radius:5px;overflow:hidden}
-.inside{right:0;bottom:0;width:var(--w);height:var(--h);container-type:inline-size;box-shadow:0 18px 40px #0007}
-.inside::after,.back::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000a,#0000 9%)}
-.back::after{background:linear-gradient(270deg,#000a,#0000 9%)}
-.cover{position:absolute;right:0;bottom:0;width:var(--w);height:var(--h);transform-style:preserve-3d;transform-origin:left center;transition:transform 1.5s cubic-bezier(.6,.05,.25,1)}
-.cover .page{inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;container-type:inline-size}
-.back{transform:rotateY(180deg)}
-.open .cover{transform:rotateY(-180deg)}
-.quick,.quick .cover{transition:none!important}
+.inside,.cover,.flap{position:absolute;top:0;left:var(--w);width:var(--w);height:var(--h)}
+.inside{box-shadow:0 18px 40px #0007}
+.inside canvas{height:var(--h)}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none}
+.inside::after{background:linear-gradient(90deg,var(--fold),#0000 8% 92%,var(--fold))}
+.back::after{background:linear-gradient(270deg,var(--fold),#0000 9%)}
+.west::after{background:linear-gradient(90deg,var(--fold),#0000 9%)}
+/* three panels fold like a letter: the cover opens to the left, then the right-hand panel opens from under it */
+.cover,.flap{transform-style:preserve-3d;transform-origin:left center;transition:transform 1.4s cubic-bezier(.6,.05,.25,1)}
+.flap{left:calc(var(--w)*2);transform:rotateY(-180deg)}
+.cover{transition-delay:.6s}
+.open .cover{transform:rotateY(-180deg);transition-delay:0s}
+.open .flap{transform:none;transition-delay:.85s}
+:is(.cover,.flap) .page{inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;container-type:inline-size;box-shadow:0 18px 40px #0007}
+.back,.under{transform:rotateY(180deg)}
+.quick,.quick *{transition:none!important}
+/* the short card: the message is written straight on the paper */
+.inside{container-type:inline-size}
+.short{position:absolute;z-index:1;left:9%;right:9%;top:calc(var(--h)*.495);height:calc(var(--h)*.465);display:none;flex-direction:column;gap:1.8cqw;font-size:clamp(17px,5.7cqw,33px);line-height:1.24;color:var(--chalk)}
+.plain .short{display:flex}
+.plain .col{display:none}
+.short .row{padding:0}
+.short .row :is(label,span){color:var(--accent)}
+.short .row .count{color:var(--dim)}
+.short :is(input,textarea){font:inherit;line-height:inherit;color:inherit;background:none;border:0;border-bottom:2px dashed #fff3d980;border-radius:0;padding:.05em .15em;margin:0;outline:none;width:100%}
+.short input{flex:0 1 10em;height:1.6em}
+.short textarea{flex:1;resize:none;border:2px dashed #fff3d980;border-radius:10px;padding:.3em .5em;overflow:auto}
+.short ::placeholder{color:var(--dim);opacity:1}
+.short :is(input,textarea):focus{border-color:var(--sun);border-style:solid}
+.short p{margin:0;flex:1;white-space:pre-wrap;overflow-wrap:anywhere;overflow:auto;scrollbar-width:thin}
 .front{cursor:pointer;box-shadow:0 18px 40px #0007}
 .back{cursor:default}
-.tag{position:absolute;left:8%;right:8%;top:75%;text-align:center;font-size:clamp(24px,9cqw,54px);line-height:1;color:var(--chalk);overflow-wrap:anywhere;margin:0}
-#open{position:absolute;left:50%;bottom:5%;transform:translateX(-50%)}
+#open{position:absolute;left:50%;bottom:10%;transform:translateX(-50%);width:max-content;max-width:88%;min-height:62px;padding:14px 32px;white-space:normal;overflow-wrap:anywhere;font-size:clamp(20px,5.4cqw,28px);line-height:1.15;background:none;border:0;color:#fffaf0}
+#open canvas{inset:0}
+#open span{position:relative;text-shadow:0 0 3px #7d1730,0 0 5px #7d1730,0 0 8px #7d1730}
 
-.letter{position:absolute;right:calc(var(--w)*.04);top:calc(100% - var(--h)*.685);width:calc(var(--w)*.92);container-type:inline-size;visibility:hidden;transform-origin:50% 0;color:#1f2a5c}
-.letter.out{visibility:visible;animation:pull 1.8s cubic-bezier(.4,0,.2,1) both}
-.quick .letter.out{animation:none}
+.col{position:absolute;left:calc(var(--w)*1.04);top:calc(var(--h)*.315);width:calc(var(--w)*.92);container-type:inline-size;visibility:hidden}
+.col.out{visibility:visible}
+.letter{position:relative;transform-origin:50% 0;color:#1f2a5c}
+.out .letter{animation:pull 1.8s cubic-bezier(.4,0,.2,1) both}
+.quick .letter,.quick .tuck{animation:none!important}
 @keyframes pull{
   0%{transform:translateY(calc(var(--h)*.285)) scale(.62);clip-path:inset(-40px -40px 100% -40px)}
   60%{transform:translateY(calc(var(--h)*-.02)) scale(.62);clip-path:inset(-40px -40px calc(100% - var(--h)*.492) -40px)}
   100%{transform:none;clip-path:inset(-40px)}}
-.sheet{--fs:clamp(17px,4.5cqw,25px);--lh:calc(var(--fs)*1.45);display:flex;flex-direction:column;height:calc(var(--h)*.655);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8fa9d6 transparent;
+.sheet{--fs:clamp(17px,4.5cqw,25px);--lh:calc(var(--fs)*1.45);--g:0px;display:flex;flex-direction:column;min-height:calc(var(--h)*.655 - var(--g));max-height:max(calc(var(--h)*.655 - var(--g)),calc(100svh - var(--h)*.315 - 150px - var(--g)));overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8fa9d6 transparent;
   padding:0 6% calc(var(--lh)*.7) 13%;border-radius:4px;box-shadow:0 10px 26px #000a;font-size:var(--fs);line-height:var(--lh);
   background:linear-gradient(90deg,#0000 9.6%,#ef8d94 9.6% calc(9.6% + 2px),#0000 0) local,repeating-linear-gradient(#0000 0 calc(var(--lh) - 1.5px),#b5cdf0 calc(var(--lh) - 1.5px) var(--lh)) local,#fffdf5}
 .row{display:flex;align-items:baseline;gap:.45em;flex:none;padding-top:var(--lh)}
@@ -62,22 +87,42 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sheet textarea{flex:1 0 auto;resize:none;overflow:hidden}
 .sheet ::placeholder{color:#5a6488;opacity:1}
 .sheet :is(input,textarea):focus{background:#ffd23f40;box-shadow:0 0 0 2px #ffd23f}
+.canadd .sheet{--g:72px}
+.hasgift .sheet{--g:126px}
 .sheet p{margin:0;flex:1 0 auto;white-space:pre-wrap;overflow-wrap:anywhere}
-.gift{position:relative;flex:none;margin:calc(var(--lh)*1.1) 0 .4em;padding:20px 18px 18px 31%;border-radius:12px;background-color:var(--paper);color:var(--chalk);box-shadow:0 6px 14px #0006;display:grid;gap:10px;justify-items:start;line-height:1.2}
+/* the gift card's own envelope, under the letter; the gift card slides out of it, over the letter */
+.tuck{position:relative;margin-top:24px;font-size:18px;line-height:1.2}
+.tuck:empty{display:none}
+.out .tuck{animation:show .6s 1.6s both}
+@keyframes show{0%{opacity:0;transform:translateY(-14px)}}
+.env{position:relative;z-index:4;display:flex;align-items:center;gap:14px;width:100%;min-height:100px;padding:6px 8px;border:0;background:var(--paper);text-align:left;white-space:normal;line-height:1.2}
+.env canvas{position:static;flex:none;width:132px;height:88px}
+.env b{display:block;font-size:20px;color:var(--accent)}
+.env small{font-size:16px}
+.nudge canvas{animation:nudge .5s 3}
+@keyframes nudge{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.gift{position:absolute;z-index:3;left:2%;right:2%;bottom:calc(100% - 6px);visibility:hidden;transform-origin:18% 100%;padding:22px 20px 20px 29%;border-radius:12px;background-color:var(--paper);color:var(--chalk);box-shadow:0 10px 30px #000c;display:grid;gap:10px;justify-items:start}
+.gifted .gift{visibility:visible;animation:lift .8s cubic-bezier(.3,.7,.3,1) both}
+@keyframes lift{0%{transform:translateY(42%) scale(.25);opacity:0}30%{opacity:1}}
+.gifted .letter::after{content:"";position:absolute;inset:0;border-radius:4px;background:#17181fa6;cursor:pointer}
+.gifted #more{display:none}
+.pair{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:12px;width:100%}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
 .gift>*{position:relative}
 .gift canvas{position:absolute}
-.gift .tape{position:absolute;top:-12px;left:50%;width:84px;height:24px;transform:translateX(-50%) rotate(-3deg);background:#ffd23fcc}
 .gift .shop{overflow-wrap:anywhere}
-.gift .sum{font-size:1.75em;line-height:1;color:var(--sun);overflow-wrap:anywhere}
+.gift .sum{font-size:1.75em;line-height:1;color:var(--accent);overflow-wrap:anywhere}
 .gift code{font:700 18px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 .gift small{font-size:16px}
-.gift button,.gift a.btn{font-size:18px;white-space:normal;line-height:1.1;padding:8px 16px}
+.gift button,.gift a.btn{font-size:18px;white-space:normal;line-height:1.1;padding:8px 14px}
 a.btn{display:inline-flex;align-items:center;min-height:46px;border-radius:12px;background:var(--sun);color:#17181f;text-decoration:none}
-a.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.gift label{display:grid;gap:2px;width:100%;color:var(--sun);font-size:17px}
-.gift input{flex:none;height:36px;font-size:18px;color:var(--chalk);border-bottom:2px dashed #fff3d980;border-radius:0}
-.gift ::placeholder{color:#fff3d9b3}
-#addgift{align-self:flex-start;flex:none;margin-top:var(--lh);font-size:17px;background:#fffdf5;color:#1f2a5c;border:2px dashed #1f2a5c}
+a.btn:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+.gift label{display:grid;gap:2px;width:100%;color:var(--accent);font-size:17px}
+.gift input{font:700 19px/1.2 var(--hand);height:38px;width:100%;margin:0;padding:0 2px;color:var(--chalk);background:none;border:0;border-bottom:2px dashed var(--dim);border-radius:0;outline:none}
+.gift input:focus{background:#ffd23f33;box-shadow:0 0 0 2px #ffd23f;border-radius:4px}
+#code,#pin{font:600 17px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.gift ::placeholder{color:var(--dim);opacity:1;font:700 18px/1.2 var(--hand)}
+#addgift{border-style:dashed;font-size:18px}
 #more{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);min-height:44px;font-size:17px;background:var(--paper);box-shadow:0 4px 12px #0006}
 
 button{font:700 19px/1 var(--hand);min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--chalk);background:var(--paper);color:var(--chalk);cursor:pointer;white-space:nowrap}
@@ -90,18 +135,28 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #say input{font:16px/1.3 ui-monospace,monospace;width:100%;padding:8px;border-radius:8px;border:2px solid var(--sun);background:var(--paper);color:var(--chalk)}
 [hidden]{display:none!important}
 
-@media(max-width:639px){
+@media(max-width:999px){
   :root{--w:min(calc(100vw - 28px),440px)}
-  .card,.card.open{width:var(--w);transform:none}
-  .card.open{height:calc(var(--h)*2)}
-  .cover{transform-origin:center top}
-  .back{transform:rotateX(180deg)}
-  .open .cover{transform:rotateX(180deg)}
-  .sheet{height:auto;min-height:calc(var(--h)*.655)}
-  .inside::after{background:linear-gradient(180deg,#000a,#0000 9%)}
-  .back::after{background:linear-gradient(0deg,#000a,#0000 9%)}
+  .card{width:var(--w);transition:height 1.4s cubic-bezier(.6,.05,.25,1)}
+  .card.open{height:calc(var(--h)*3 + var(--x,0px));margin-bottom:0}
+  .inside,.cover,.flap{left:0}
+  .inside,.cover{transition:transform 1.4s cubic-bezier(.6,.05,.25,1),top 1.4s cubic-bezier(.6,.05,.25,1)}
+  .flap{top:var(--h);transition:transform 1.4s cubic-bezier(.6,.05,.25,1),top 1.4s cubic-bezier(.6,.05,.25,1)}
+  .open .inside,.open .cover{top:var(--h)}
+  .open .inside{height:calc(var(--h) + var(--x,0px))}
+  .open .flap{top:calc(var(--h)*2 + var(--x,0px));transition-delay:.85s,0s}
+  .cover{transition-delay:0s}
+  .set .flap{transition-duration:.25s;transition-delay:0s}
+  .set.card{transition-duration:.25s}
+  .cover,.flap{transform-origin:center top}
+  .back,.under{transform:rotateX(180deg)}
+  .flap,.open .cover{transform:rotateX(180deg)}
+  .col{left:4%;width:92%}
+  .open .col{top:calc(var(--h)*1.315)}
+  .sheet{max-height:none}
+  .inside::after,.west::after{background:linear-gradient(180deg,var(--fold),#0000 9%)}
+  .back::after{background:linear-gradient(0deg,var(--fold),#0000 9%)}
 }
-@media(min-width:640px) and (max-width:1000px){.sheet{height:max(calc(var(--h)*.655),calc(100svh - var(--h)*.315 - 130px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -110,26 +165,36 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <section class="page inside" id="inside" aria-label="Message side" inert>
     <canvas id="greet" width="1000" height="1200" aria-hidden="true"></canvas>
     <h1 class="sr">Merry Christmas and Happy Holidays</h1>
+    <div class="short" id="short"></div>
   </section>
+  <div class="flap" id="flap">
+    <section class="page west" id="west" aria-label="Second picture side" inert>
+      <canvas id="pic2" width="1000" height="1200" role="img" aria-label="A child's crayon drawing of Christmas in Santa Barbara at sunset: a bright sunset over the hills, a lit Christmas tree on the wharf, palm trees wound with lights, Santa and a friend surfing, a sailboat, a leaping dolphin in a Santa hat, and two crabs beside a gift-wrapped surfboard on the beach"></canvas>
+    </section>
+    <div class="page under"><canvas id="fold" width="1000" height="1200" aria-hidden="true"></canvas></div>
+  </div>
   <div class="cover" id="cover">
     <section class="page back" id="back" aria-label="Picture side" inert>
       <canvas id="pic" width="1000" height="1200" role="img" aria-label="A child's crayon drawing of New York on Christmas night: the Statue of Liberty in a red scarf, tall buildings with lit windows, a big Christmas tree with a star, a yellow taxi and children ice skating in the snow"></canvas>
     </section>
     <section class="page front" id="front" aria-label="Front of the card">
-      <canvas id="face" width="1000" height="1200" role="img" aria-label="A crayon drawing of a yellow taxi with a Christmas tree tied to its roof, saying Ho ho honk!"></canvas>
-      <p class="tag" id="tag"></p>
-      <button id="open" class="go" type="button">Open the card</button>
+      <canvas id="face" width="1000" height="1200" role="img" aria-label="A crayon drawing of a yellow taxi with a Christmas tree tied to its roof, towing Santa in red board shorts, who surfs behind it and waves, on a string of lights. It says Ho ho honk!"></canvas>
+      <button id="open" type="button"><canvas id="wax" aria-hidden="true"></canvas><span>Open the card</span></button>
     </section>
   </div>
-  <article class="letter" id="letter" aria-label="Your letter" inert>
-    <div class="sheet" id="note" tabindex="-1"></div>
-    <button id="more" type="button" hidden>Keep reading ↓</button>
-  </article>
+  <div class="col" id="col" inert>
+    <article class="letter" id="letter" aria-label="Your letter">
+      <div class="sheet" id="note" tabindex="-1"></div>
+      <button id="more" type="button" hidden>Keep reading ↓</button>
+    </article>
+    <div class="tuck" id="tuck"></div>
+  </div>
 </main>
 <div class="bar" id="bar">
   <button id="link" class="go" type="button" hidden>Copy the link</button>
   <button id="save" type="button" hidden>Save as a file</button>
   <button id="next" type="button" hidden>Next person</button>
+  <button id="style" type="button" hidden>Switch to a short card</button>
   <button id="again" type="button">Draw it again</button>
   <button id="shut" type="button">Close the card</button>
 </div>
@@ -137,7 +202,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 <script id="js">
 {
-/* Where personal links point. A link is the card's address plus #c-..., which carries the name, the letter and any gift card, so nothing is stored anywhere.
+/* Where personal links point. A link is the card's address plus #c-... for a letter (#s-... in a few early ones) or #n-... for a short card, which carries the name, the letter and any gift card, so nothing is stored anywhere.
    On a website such as SITE_URL (GitHub Pages) the card uses that website's own address, and a link holds a full-length letter.
    CARD_URL: the card on claude.ai, which drops anything over 128 characters after the #. */
 const SITE_URL = 'https://jeong-haewon.github.io/christmas-card/';
@@ -146,7 +211,8 @@ const ON_CLAUDE = !!window.claude || /claude/.test(location.hostname), ON_WEB = 
 const LINK_TO = ON_WEB ? location.origin + location.pathname : CARD_URL, MAX = LINK_TO === CARD_URL ? 128 : 4000;
 const $ = id => document.getElementById(id);
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const W = 1000, H = 1200, PAPER = '#17181f';
+const W = 1000, H = 1200;
+const PAPER = '#1c2a56'; /* navy: the bare paper is the night sky */
 
 /* ---------- Crayon: wax catches on the bumps of the paper and misses the dips ---------- */
 const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -245,7 +311,7 @@ const write = (S, str, cx, base, u, w, cols, gap = 1.7) => {
 };
 
 /* ---------- Things to draw ---------- */
-const RED = '#ff4a4a', GRN = '#3fc56b', YEL = '#ffd23f', BLU = '#5aa9ff', PNK = '#ff86b8', WHT = '#f6f4ee', ORG = '#ff8f3d', VIO = '#b79bff', MINT = '#5fdcae', TEAL = '#7fe0dc', NIGHT = '#2c46b4', BRN = '#a8683a', GRY = '#8b8fa3', DKG = '#1f8a4c';
+const RED = '#ff4a4a', GRN = '#3fc56b', YEL = '#ffd23f', BLU = '#5aa9ff', PNK = '#ff86b8', WHT = '#f6f4ee', ORG = '#ff8f3d', VIO = '#b79bff', MINT = '#5fdcae', TEAL = '#7fe0dc', BRN = '#a8683a', GRY = '#8b8fa3', DKG = '#1f8a4c';
 const BRIGHT = [RED, YEL, GRN, BLU, PNK, WHT];
 
 const taxi = (seed, layer, o) => {
@@ -301,20 +367,17 @@ const scene = () => {
   /* tall buildings, drawn around whatever stands in front */
   S.cut(tree).cut([[tx - 34, 860], [tx + 34, 860], [tx + 46, G], [tx - 46, G]]);
   const win4 = (x0, x1, y0, y1, dx, dy, col, w = 6) => { for (let y = y0; y < y1; y += dy) for (let x = x0; x < x1; x += dx) { if (S.cuts.some(c => inside(x, y, c))) continue; if (r() < .8) dab(col, w, x, y, 7, 1.57); else win.push([x, y]); } };
-  line(BLU, 6, poly.wtc); line(BLU, 5, [[326, 330], [350, 900]]); line(BLU, 5, [[374, 330], [350, 900]]); line(BLU, 6, [[350, 330], [350, 226]]); dab(RED, 9, 350, 218, 4);
+  const thick = 15;
+  line(BLU, 6, poly.wtc); fill(BLU, 5, poly.wtc, thick * 1.3, .9, { fast: 5 }); line(BLU, 5, [[326, 330], [350, 900]]); line(BLU, 5, [[374, 330], [350, 900]]); line(BLU, 6, [[350, 330], [350, 226]]); dab(RED, 9, 350, 218, 4);
   for (let y = 380; y < 890; y += 34) line(BLU, 3, [[y < 420 ? 316 : 308, y], [y < 420 ? 384 : 392, y + 4]], { fast: 2 });
-  line(ORG, 6, poly.brick); fill(ORG, 3, poly.brick, 26, 0); win4(426, 494, 616, 890, 24, 38, YEL);
+  line(ORG, 6, poly.brick); fill(ORG, 5, poly.brick, thick, .1, { fast: 5 }); win4(426, 494, 616, 890, 24, 38, YEL);
   line(BRN, 5, [[434, 583], [440, 556]]); line(BRN, 5, [[476, 583], [470, 556]]); fill(BRN, 6, [[432, 556], [478, 556], [478, 516], [432, 516]], 8, 1.4); line(BRN, 5, [[426, 516], [455, 488], [484, 516]], { shut: 1 });
-  line(VIO, 6, poly.esb); fill(RED, 6, [[694, 298], [746, 298], [746, 250], [694, 250]], 9, 0); fill(GRN, 6, [[678, 396], [762, 396], [762, 304], [678, 304]], 13, 0);
+  line(VIO, 6, poly.esb); fill(VIO, 5, [[660, 402], [780, 402], [780, 560], [800, 560], [800, G], [640, G], [640, 560], [660, 560]], thick, -.5, { fast: 6 }); fill(RED, 6, [[694, 298], [746, 298], [746, 250], [694, 250]], 9, 0); fill(GRN, 6, [[678, 396], [762, 396], [762, 304], [678, 304]], 13, 0);
   line(VIO, 6, [[704, 244], [712, 206], [728, 206], [736, 244]]); line(VIO, 5, [[720, 206], [720, 120]]); dab(RED, 9, 720, 112, 4);
   win4(676, 780, 424, 560, 22, 32, YEL); win4(656, 800, 584, 895, 22, 34, YEL);
-  line(TEAL, 6, poly.chr); for (const [k, y] of [[26, 352], [19, 324], [12, 298]]) line(TEAL, 5, curve([[862 - k, y + 12], [862 - k * .7, y - 12], [862, y - 24], [862 + k * .7, y - 12], [862 + k, y + 12]])); line(TEAL, 5, [[862, 262], [862, 176]]);
+  line(TEAL, 6, poly.chr); fill(TEAL, 5, [[820, 422], [904, 422], [904, G], [820, G]], thick * 1.1, .5, { fast: 6 }); for (const [k, y] of [[26, 352], [19, 324], [12, 298]]) line(TEAL, 5, curve([[862 - k, y + 12], [862 - k * .7, y - 12], [862, y - 24], [862 + k * .7, y - 12], [862 + k, y + 12]])); line(TEAL, 5, [[862, 262], [862, 176]]);
   win4(838, 900, 440, 895, 24, 36, YEL);
-  line(PNK, 6, poly.pink); for (let x = 934; x < 980; x += 17) line(PNK, 3, [[x, 616], [x, 896]], { fast: 2 }); for (let y = 650; y < 890; y += 40) line(PNK, 3, [[920, y], [980, y]], { fast: 2 });
-
-  /* night sky coloured in around it all */
-  const all = [...Object.values(poly).map(p => p), lady, moon.map(([x, y]) => [x + (x - 170) * .1, y + (y - 155) * .1]), [[505, 455], [505, 370], [615, 370], [615, 455]]];
-  all.forEach(p => S.cut(p)); fill(NIGHT, 9, [[16, 18], [984, 18], [984, 842], [16, 836]], 21, -.32, { fast: 9, amp: 4 }); S.cuts.length = 2;
+  line(PNK, 6, poly.pink); fill(PNK, 4, poly.pink, thick * 1.2, -.3, { fast: 5 }); for (let x = 934; x < 980; x += 17) line(PNK, 3, [[x, 616], [x, 896]], { fast: 2 }); for (let y = 650; y < 890; y += 40) line(PNK, 3, [[920, y], [980, y]], { fast: 2 });
 
   /* the harbour and Lady Liberty in a scarf */
   S.cut(ped); fill(BLU, 6, [[14, 846], [296, 846], [296, 902], [14, 902]], 13, .04, { amp: 4 }); S.cuts.length = 2;
@@ -339,36 +402,161 @@ const scene = () => {
   /* presents, snowy ground, road, rink */
   for (const [x, w, h, c, b] of [[418, 58, 44, RED, WHT], [668, 48, 58, BLU, YEL], [724, 62, 36, PNK, GRN]]) { const p = [[x, G], [x, G - h], [x + w, G - h], [x + w, G]]; fill(c, 6, p, 8, .3); line(c, 5, p, { shut: 1 }); line(b, 5, [[x + w / 2, G - h], [x + w / 2, G]], { amp: 1 }); line(b, 5, [[x + w / 2 - 14, G - h - 13], [x + w / 2, G - h], [x + w / 2 + 14, G - h - 13]], { amp: 1 }); }
   fill(WHT, 8, [[10, G + 4], [990, G + 4], [990, G + 26], [10, G + 26]], 10, .012, { amp: 4 });
-  for (let x = 30; x < 980; x += 96) line(YEL, 6, [[x, 970], [x + 46, 969]]);
+  fill(GRY, 7, [[10, 938], [990, 938], [990, 1002], [10, 1002]], 13, .004, { fast: 6 });
+  for (let x = 30; x < 980; x += 96) line(YEL, 9, [[x, 970], [x + 46, 969]]);
   line(GRY, 6, [[10, 1008], [500, 1004], [990, 1009]]);
   const rink = ring(500, 1103, 474, 78, 40); line(TEAL, 8, rink); fill('#9fd8ff', 5, ring(500, 1103, 455, 66, 30), 17, .03, { fast: 5, amp: 3 });
   line(WHT, 4, [[180, 1110], [330, 1142], [520, 1120], [700, 1146], [830, 1108]], { c: 1 }); line(WHT, 4, [[260, 1072], [420, 1090], [600, 1066], [760, 1084]], { c: 1 });
   return { strokes: S.out, lights, win };
 };
 
-/* Moving things live on their own small sheets, in two slightly different drawings that alternate. */
 const KIDS = [[[RED, GRN, '#f0b98d', BLU], 2.75, .30], [[BLU, YEL, '#8a5a3c', PNK], 4.1, .24], [[PNK, VIO, '#e3a06f', WHT], 5.6, .34], [[GRN, RED, '#ffd2ad', ORG], 1.05, .27], [[ORG, BLU, '#b97a4e', TEAL], .15, .30]];
 const kidK = 1.12, taxiK = 1.02;
 const flame = seed => { const S = sketch(seed, 1), w = (S.r() - .5) * 10; S.fill(ORG, 7, curve([[24, 66], [10, 44], [30 + w, 6], [50, 44], [36, 66]]), 8, .2).fill(YEL, 7, curve([[26, 62], [20, 46], [30 + w * .5, 24], [40, 46], [34, 62]]), 6, .4); return S.out; };
 
-const G2 = c => c.getContext('2d');
-const pic = $('pic'), pg = G2(pic), base = mk(W, H), bg = G2(base);
-let P = null;
-const buildPic = () => {
-  const s = scene(), sheets = [], list = s.strokes.slice();
-  const sheet = (w, h, make, x, y, k) => {
-    const o = { x, y, w, h, c: [mk(w, h), mk(w, h)], b: null }; sheets.push(o);
-    const a = make(11 + sheets.length, sheets.length), b = make(71 + sheets.length, sheets.length); o.late = b.out;
-    if (a.back) for (const c of o.c) { const g = G2(c); g.fillStyle = PAPER; g.beginPath(); a.back.forEach(([px, py]) => g.lineTo(px * k + 8, py * k + 8)); g.fill(); }
-    list.push(...a.out); return o;
+/* ---------- Santa Barbara, Christmas at sunset ---------- */
+const TAN = '#e9b872';
+const HUE = { hill: '#5f78e8', butter: YEL, pink: PNK, lilac: VIO, aqua: TEAL, sea: BLU, leaf: GRN, fern: DKG, wood: BRN, coral: RED, wall: '#6fb3e8', roof: GRY, sand: TAN };
+const INKY = '#20222b';
+const santaHat = (S, x, y, k, c = HUE.coral) => { const h = [[x - 13 * k, y], [x + 13 * k, y], [x - 16 * k, y - 25 * k]]; S.fill(c, 5, h, 4.5, .2).line(c, 4, h, { shut: 1 }).line(WHT, 6, [[x - 15 * k, y + 1], [x + 15 * k, y + 1]], { amp: .6 }).dab(WHT, 8, x - 18 * k, y - 25 * k, 3); };
+/* a palm with a string of lights wound round its trunk */
+const palm = (S, x, base, top, lean, k, lights) => {
+  const cx = x + lean, at = f => [x + lean * f * f, base + (top - base) * f];
+  for (const d of [-1, 0, 1]) S.line(HUE.wood, 6, [0, .25, .5, .75, 1].map(f => { const [a, b] = at(f); return [a + d * (6 - 3 * f) * k, b]; }), { c: 1, amp: 1.2 });
+  const n = Math.round((base - top) / 26); for (let i = 1; i < n; i++) if (i % 2) { const [a, b] = at(i / n), c = BRIGHT[(i + (x | 0)) % 6]; S.dab(c, 8, a, b, 3); lights?.push([a, b, c]); }
+  [-2.95, -2.5, -2, -1.35, -.85, -.35, .1, 3.3].forEach((a, i) => {
+    const L = (62 + 10 * (i % 3)) * k, ex = Math.cos(a) * L, ey = Math.sin(a) * L * .72, p = curve([[cx, top], [cx + ex * .5, top + ey * .85 - 10 * k], [cx + ex, top + ey + 22 * k]]);
+    S.line(i % 2 ? HUE.leaf : HUE.fern, 7, p); for (let j = 4; j < p.length; j += 3) { const [u, v] = p[j]; S.line(i % 2 ? HUE.fern : HUE.leaf, 5, [[u, v], [u + ex * .06, v + (15 - j * .4) * k]], { amp: .8 }); }
+  });
+};
+/* a surfer on a curling wave, riding to the right */
+const surfer = (seed, layer, [suit, skin, board, santa], o) => {
+  const S = sketch(seed, layer, o), deck = ring(78, 101, 62, 8, 16);
+  S.fill(HUE.aqua, 6, [[6, 116], [8, 82], [26, 60], [44, 62], [34, 84], [40, 108]], 7, .4).line(WHT, 7, [[4, 120], [5, 84], [24, 56], [46, 58], [48, 74], [36, 76]], { c: 1 });
+  S.fill(board, 5, deck, 4.5, .1).line(board, 5, deck, { c: 1 });
+  S.line(skin, 7, [[72, 72], [58, 80], [54, 97]], { c: 1 }).line(skin, 7, [[78, 72], [98, 78], [98, 96]], { c: 1 });
+  const top = [[66, 74], [86, 74], [96, 44], [76, 40]], arm = santa ? suit : skin; S.fill(suit, 6, top, 4.5, .5).line(suit, 5, top, { shut: 1 });
+  S.line(arm, 6.5, [[80, 45], [60, 44], [42, 32]], { c: 1 }).line(arm, 6.5, [[92, 48], [112, 50], [128, 40]], { c: 1 });
+  S.fill(skin, 5, ring(90, 28, 10), 4, 0).line(skin, 4, ring(90, 28, 11), { c: 1 });
+  if (santa) S.fill(WHT, 5, [[81, 30], [101, 30], [98, 45], [86, 45]], 4, .1);
+  S.line(INKY, 3.6, [[85, 25], [101, 25]], { amp: .6 }); santaHat(S, 90, 18, .85, santa ? suit : RED);
+  S.line(WHT, 7, [[2, 121], [30, 112], [60, 120], [92, 111], [122, 119], [148, 112]], { c: 1 }); for (const [x, y] of [[16, 46], [34, 44], [142, 100], [134, 108]]) S.dab(WHT, 5, x, y, 3);
+  S.back = [[2, 124], [2, 82], [22, 50], [50, 52], [40, 36], [40, 28], [66, 38], [72, 0], [106, 12], [106, 40], [130, 34], [130, 46], [106, 58], [104, 76], [142, 98], [150, 122]]; return S;
+};
+const buoy = (seed, layer, o) => { const S = sketch(seed, layer, o); S.fill(HUE.coral, 7, ring(24, 28, 17), 5, .4).line(HUE.coral, 5, ring(24, 28, 19), { c: 1 }).dab(HUE.butter, 9, 24, 7, 5, 0).dab(WHT, 5, 17, 21, 5, 2.2).line(WHT, 4, [[2, 48], [14, 45], [26, 49], [46, 45]], { c: 1, amp: 1 }); S.back = ring(24, 28, 19, 21, 12); return S; };
+const boat = (seed, layer, lights, o) => {
+  const S = sketch(seed, layer, o), hull = [[14, 104], [106, 104], [92, 124], [28, 124]], a = [[62, 14], [62, 94], [104, 94]], b = [[54, 26], [54, 94], [20, 94]];
+  S.fill(WHT, 6, a, 6, .7).line(WHT, 5, a, { shut: 1 }).fill(HUE.pink, 6, b, 6, -.7).line(HUE.pink, 5, b, { shut: 1 }).line(HUE.wood, 5, [[58, 8], [58, 104]]).fill(HUE.coral, 6, hull, 5, 0).line(HUE.coral, 5, hull, { shut: 1 });
+  [[58, 8, HUE.butter], [71, 32, HUE.coral], [82, 52, HUE.aqua], [93, 73, HUE.butter], [44, 46, HUE.butter], [33, 68, HUE.coral]].forEach(q => { S.dab(q[2], 8, q[0], q[1], 3); lights?.push(q); });
+  S.back = [[58, 4], [106, 96], [108, 104], [92, 126], [28, 126], [12, 104], [18, 94], [54, 22]]; return S;
+};
+const dolphin = (seed, layer, o) => {
+  const S = sketch(seed, layer, o), G = '#cfdaf7', body = curve([[8, 62], [30, 34], [66, 24], [98, 34], [118, 50], [100, 54], [70, 52], [38, 60], [8, 62]]);
+  S.fill(G, 6, body, 5, .3).line(G, 5, body).line(G, 6, [[60, 26], [58, 8], [76, 25]]).line(G, 6, [[10, 62], [0, 48], [14, 56], [6, 78], [18, 62]]).line(G, 5, [[74, 52], [66, 68], [84, 54]]).dab(INKY, 5, 97, 41, 2); santaHat(S, 92, 30, .75, RED);
+  S.back = body; return S;
+};
+/* a crab in a party hat */
+const crab = (S, x, y, k, shell, hat) => {
+  const at = q => q.map(([a, b]) => [x + a * k, y + b * k]), { line, fill, dab } = S, b = ring(x, y, 44 * k, 26 * k);
+  fill(shell, 8, b, 7, .2).line(shell, 6, b, { c: 1 });
+  for (const m of [-1, 1]) {
+    for (let i = 0; i < 3; i++) line(shell, 5, at([[m * (30 - i * 8), 16 + i * 3], [m * (56 - i * 8), 30 + i * 5]]), { amp: 1 });
+    line(shell, 7, at([[m * 40, -10], [m * 66, -30], [m * 58, -50]]), { c: 1 }).line(shell, 7, at([[m * 66, -30], [m * 80, -46]])).line(shell, 5, at([[m * 13, -24], [m * 14, -38]])); dab(WHT, 10 * k, x + m * 14 * k, y - 42 * k, 3).dab(INKY, 5 * k, x + m * 14 * k, y - 42 * k, 1);
+  }
+  line(WHT, 4, at([[-12, 2], [0, 8], [12, 2]]), { c: 1, amp: 1 }); santaHat(S, x, y - 52 * k, 1.1 * k, hat);
+};
+
+const coast = sheet => {
+  const S = sketch(57, 0), { line, fill, dab, r } = S, lights = [], SEA = 522, tx = 690;
+  const hills = [...curve([[10, 462], [90, 434], [190, 416], [300, 442], [420, 474], [500, 456], [580, 424], [650, 414], [740, 444], [990, 468]]), [990, SEA], [10, SEA]];
+  const house = [[782, 542], [782, 484], [816, 446], [864, 446], [864, 402], [898, 366], [994, 366], [994, 542]];
+  const half = [[336, 0], [384, 32], [376, 20], [432, 48], [424, 32], [482, 62], [472, 44], [534, 78]], tree = [...half.map(([y, w]) => [tx + w, y]), ...[...half].reverse().map(([y, w]) => [tx - w, y])];
+  const pier = [[606, 542], [994, 542], [994, 718], [606, 718]], star = ring(tx, 312, 34, 34, 12), sun = ring(424, 446, 64, 62, 26);
+  const palms = [[74, SEA, 262, 14, 1.15], [168, SEA, 330, -12, .9], [842, 446, 262, -14, 1], [938, 366, 206, 10, 1.05]];
+  const crowns = palms.flatMap(([x, b, y, l, k]) => [ring(x + l, y + 2, 70 * k, 40 * k, 14), [[x - 10 * k, b], [x + 10 * k, b], [x + l + 8 * k, y], [x + l - 8 * k, y]]]);
+
+  /* palms, soft hills, and the sunset over them; the paper is the rest of the sky */
+  palms.forEach(p => palm(S, ...p, lights));
+  [house, tree, pier, star, ...crowns].forEach(p => S.cut(p));
+  fill(HUE.hill, 7, hills, 11, -.5, { fast: 5 }); line('#7f97ff', 6, hills.slice(0, -2)); S.cut(hills);
+  fill(YEL, 10, sun, 9, .05); line(YEL, 7, sun); S.cut(sun);
+  for (const [x, y, k] of [[470, 212, 1], [532, 184, .8], [426, 258, .7]]) { line(WHT, 6, [[x - 26 * k, y - 8 * k], [x - 12 * k, y - 14 * k], [x, y], [x + 12 * k, y - 14 * k], [x + 26 * k, y - 8 * k]], { c: 1, amp: 1 }); S.cut(ring(x, y - 6, 34 * k, 18 * k, 10)); }
+  for (const [x, y, s] of [[90, 66, 11], [330, 92, 9], [610, 58, 11], [880, 84, 10]]) { line(WHT, 4, [[x - s, y], [x + s, y]], { amp: 1 }); line(WHT, 4, [[x, y - s], [x, y + s]], { amp: 1 }); S.cut(ring(x, y, s + 7, s + 7, 8)); }
+  const sky = [['#7a66e0', 150, 212, 24], ['#e05cc0', 212, 284, 18], ['#ff6a8a', 284, 352, 17], [ORG, 352, 418, 16], [YEL, 418, 500, 16]];
+  for (const [c, a, b, gap] of sky) fill(c, 10, [[16, a + 8], [984, a - 8], [984, b - 8], [16, b + 8]], gap, -.03, { fast: 7, amp: 4 });
+
+  /* the sea carries the same colours */
+  S.cuts.length = 0; S.cut(pier);
+  for (const [c, a, b, gap] of [['#e868b8', SEA + 8, 598, 17], [HUE.sea, 602, 790, 17]]) fill(c, 9, [[12, a], [988, a], [988, b], [12, b]], gap, .008, { fast: 7, amp: 4 });
+  fill(HUE.aqua, 9, [[12, 794], [988, 794], [988, 912], [12, 944]], 18, .012, { fast: 7, amp: 5 });
+  for (let i = 0; i < 9; i++) { const y = 540 + i * 17, w = 44 - i * 2 + r() * 14; line(i % 2 ? YEL : ORG, 8, [[424 - w, y], [424 + w, y + 2]], { amp: 1.5 }); }
+  for (const [x, y] of [[110, 660], [430, 640], [300, 760], [660, 800], [900, 770], [500, 878]]) line(WHT, 5, [[x - 34, y + 6], [x - 14, y - 6], [x, y + 4], [x + 16, y - 6], [x + 36, y + 6]], { c: 1 });
+
+  /* Stearns Wharf with its tree */
+  S.cuts.length = 0;
+  for (let i = 0; i < 9; i++) { const x = 628 + i * 43; line(HUE.wood, 11, [[x, 566], [x + (i % 2 ? 3 : -2), 690 + (i % 3) * 10]]); if (i % 3 === 0 && i < 8) line(HUE.wood, 6, [[x, 580], [x + 40, 664]]); }
+  fill(HUE.wood, 9, [[608, 544], [994, 544], [994, 568], [608, 568]], 7, 0); line(HUE.wood, 6, [[608, 518], [782, 518]]); for (let x = 612; x < 782; x += 34) if (Math.abs(x - tx) > 30) line(HUE.wood, 5, [[x, 516], [x, 544]]);
+  const low = [[790, 484], [994, 484], [994, 542], [790, 542]], up = [[872, 402], [994, 402], [994, 446], [872, 446]], r1 = [[780, 486], [816, 446], [994, 446], [994, 486]], r2 = [[862, 404], [898, 366], [994, 366], [994, 404]];
+  for (const p of [low, up]) fill(HUE.wall, 9, p, 7.5, 1.4); for (const p of [r1, r2]) { fill(HUE.roof, 9, p, 7.5, .1); line(HUE.roof, 5, p, { shut: 1 }); }
+  for (const [x, y] of [[822, 514], [866, 514], [910, 514], [954, 514], [904, 427], [948, 427]]) dab(HUE.butter, 15, x, y, 9, 1.57);
+  for (let i = 0; i < 7; i++) { const c = BRIGHT[i % 6], x = 794 + i * 32; dab(c, 9, x, 488, 3); lights.push([x, 488, c]); }
+  fill(HUE.fern, 9, tree, 9, .5, { fast: 3 }); fill(HUE.leaf, 7, tree, 14, -.55, { fast: 3 }); line(HUE.leaf, 6, tree, { shut: 1 }); fill(HUE.coral, 8, [[tx - 24, 532], [tx + 24, 532], [tx + 20, 546], [tx - 20, 546]], 6, 0);
+  for (const [y, w] of [[392, 22], [444, 36], [496, 50]]) line(HUE.butter, 5, [[tx - w, y - 5], [tx, y + 9], [tx + w, y - 9]], { c: 1 });
+  let n = 0; for (const [y, w, k] of [[372, 8, 2], [416, 26, 3], [466, 38, 3], [518, 60, 5]]) for (let i = 0; i < k; i++) { const x = tx - w + 2 * w * i / (k - 1), c = BRIGHT[n++ % 6]; dab(c, 10, x, y, 3); lights.push([x, y, c]); }
+  const top = Array.from({ length: 10 }, (_, i) => { const a = -1.571 + i * .6283, q = i % 2 ? 12 : 30; return [tx + Math.cos(a) * q, 312 + Math.sin(a) * q]; }); fill(YEL, 7, top, 5, .3); line(YEL, 5, top, { shut: 1, amp: 1 });
+
+  /* the beach, with a wrapped surfboard and two crabs */
+  const board = ring(850, 1044, 38, 122, 24); [board, ring(400, 1096, 46, 28), ring(612, 1040, 30, 18)].forEach(p => S.cut(p));
+  fill(HUE.sand, 11, [[10, 974], [420, 964], [990, 940], [990, 1186], [10, 1186]], 14, .02, { fast: 6, amp: 4 });
+  line(WHT, 13, [[10, 958], [130, 946], [260, 956], [400, 942], [560, 948], [700, 930], [850, 934], [990, 918]], { c: 1 });
+  S.cuts.length = 0; fill(HUE.aqua, 10, board, 9, 1.2); line(WHT, 7, board, { c: 1 }); line(HUE.butter, 10, [[850, 928], [850, 1160]]); line(HUE.coral, 13, [[816, 1048], [884, 1044]]); for (const m of [-1, 1]) line(HUE.coral, 9, [[850, 1046], [850 + 32 * m, 1018], [850 + 40 * m, 1044], [850, 1046]], { c: 1 });
+  crab(S, 400, 1096, 1, RED, GRN); crab(S, 612, 1040, .66, ORG, RED);
+
+  /* what moves */
+  const twinkle = [], P8 = (k, amp = .9, lw = .95) => ({ ox: 8, oy: 8, k, amp, lw });
+  const sail = sheet(136, 142, (q, l) => boat(q, l, twinkle.length ? null : twinkle, P8(1)), 0, 0, 1);
+  const buoys = [[96, 890], [232, 850], [366, 814], [492, 782]].map(([x, y], i) => Object.assign(sheet(64, 70, (q, l) => buoy(q + i, l, P8(1)), 0, 0, 1), { at: t => [x - 32, y - 52 + Math.sin(t * 1.5 + i * 1.3) * 5, Math.sin(t * 1.1 + i) * .1, 0, y] }));
+  const dude = (who, k, make) => { const o = sheet(Math.ceil(152 * k + 16), Math.ceil(126 * k + 16), (q, l) => surfer(q, l, who, P8(k, .9, k < 1.3 ? .95 : 1.15)), 0, 0, k); return Object.assign(o, { at: make(o) }); };
+  const roll = t => Math.sin(t * 1.7) * 7, riders = [
+    dude([HUE.leaf, '#c98a5a', YEL, 0], 1.12, o => t => { const c = (t * 34 + 10) % 720, back = c > 360; return [30 + (back ? 720 - c : c), 722 - o.h + roll(t + 2) * .6, Math.sin(t * 1.7) * .04, back, 722]; }),
+    dude([HUE.coral, '#f0b98d', ORG, 1], 1.6, o => t => [(t * 66 + 560) % (W + o.w) - o.w, 922 - o.h + roll(t), Math.sin(t * 1.7) * .05, 0, 922])];
+  const flip = sheet(178, 122, (q, l) => dolphin(q, l, P8(1.3, .9, 1.15)), 0, 0, 1.3);
+  flip.at = t => { const p = (t + .75) % 6.5 / 1.7; return p > 1 ? null : [196 + p * 200, 742 - Math.sin(p * 3.1416) * 138, (p - .5) * 1.5, 0, 770]; };
+  sail.at = t => [400 + Math.sin(t * .12) * 60, 446 + Math.sin(t * 1.2) * 2, Math.sin(t * .9) * .03, 0, 570];
+  const all = [sail, ...buoys, ...riders, flip];
+  return {
+    strokes: S.out,
+    paint({ g, t, live, put, begun }) {
+      if (live) {
+        lights.forEach(([x, y, c], i) => { if ((i + Math.floor(t * 1.6)) % 3) g.drawImage(halo(c), x - 28, y - 28, 56, 56); });
+        const s = 130 + 22 * Math.sin(t * 2.4); g.drawImage(halo(YEL), tx - s / 2, 312 - s / 2, s, s);
+      }
+      const show = all.filter(begun).map(o => [o, o.at(live ? t : 0)]).filter(q => q[1]).sort((a, b) => a[1][4] - b[1][4]);
+      for (const [o, [x, y, turn, m]] of show) { put(o, x, y, m, turn); if (live && o === sail) twinkle.forEach(([a, b, c], i) => { if ((i + Math.floor(t * 1.6)) % 2) g.drawImage(halo(c), x + a + 8 - 20, y + b + 8 - 20, 40, 40); }); }
+    }
   };
-  const tk = taxiK, car = sheet(260, 140, (q, l) => taxi(q, l, { ox: 8, oy: 8, k: tk, amp: 1, lw: .8 }), 96, 868, tk);
-  const kids = KIDS.map(([col, a, v], i) => { const o = sheet(106, 134, (q, l) => kid(q * 3, l, col, { ox: 8, oy: 8, k: kidK, amp: .8, lw: .95 }), 0, 0, kidK); return Object.assign(o, { a, v: v * (i % 2 ? -1 : 1) }); });
+};
+
+const G2 = c => c.getContext('2d');
+const newYork = sheet => {
+  const s = scene(), tk = taxiK, car = sheet(260, 140, (q, l) => taxi(q, l, { ox: 8, oy: 8, k: tk, amp: 1, lw: .8 }), 96, 868, tk);
+  const kids = KIDS.map(([col, a, v], i) => Object.assign(sheet(106, 134, (q, l) => kid(q * 3, l, col, { ox: 8, oy: 8, k: kidK, amp: .8, lw: .95 }), 0, 0, kidK), { a, v: v * (i % 2 ? -1 : 1) }));
   const at = (o, t) => { const a = o.a + o.v * t; return [500 + Math.cos(a) * 395, 1098 + Math.sin(a) * 52, -Math.sin(a) * o.v > 0]; };
-  for (const o of kids) { const [x, y] = at(o, 0); o.x = x - 53; o.y = y - 118; }
   const flames = [1, 2, 3].map(q => { const c = mk(60, 72); ink(G2(c), flame(q)); return c; });
-  let total = 0; for (const q of list) { q.t0 = total; total += (6 + Math.pow(q.len, .8)) / q.fast; q.t1 = total; }
-  return { ...s, list, sheets, car, kids, at, flames, total, i: 0, j: 1, clock: 0, done: false, t: 0 };
+  return {
+    strokes: s.strokes,
+    paint({ g, t, tick, live, f, put, begun }) {
+      if (live) {
+        s.win.forEach(([x, y], i) => { if (Math.sin(t * .5 + i * 2.4) > -.2) { g.fillStyle = YEL; g.globalAlpha = .85; g.fillRect(x - 3, y - 6, 6, 11); g.globalAlpha = 1; } });
+        s.lights.forEach(([x, y, c], i) => { if ((i + Math.floor(t * 1.6)) % 3) g.drawImage(halo(c), x - 40, y - 40); });
+        const z = 170 + 26 * Math.sin(t * 2.4); g.drawImage(halo(YEL), 560 - z / 2, 420 - z / 2, z, z);
+        g.drawImage(halo(ORG), 97 - 55, 388 - 55, 110, 110); g.drawImage(flames[tick % 3], 67, 356);
+      }
+      if (begun(car)) { const run = live ? 356 + 130 * Math.max(0, t - .6) : 356; put(car, run % (W + 280) - 260, car.y + (f ? 1.5 : 0)); }
+      kids.filter(begun).map(o => [o, ...at(o, live ? t : 0)]).sort((a, b) => a[2] - b[2]).forEach(([o, x, y, right]) => put(o, x - 53, y - 118, !right));
+      if (live) snow(g, t, Math.min(1, t / 5));
+    }
+  };
 };
 const glow = new Map();
 const halo = c => { if (!glow.has(c)) { const s = mk(80, 80), g = G2(s), d = g.createRadialGradient(40, 40, 2, 40, 40, 38); d.addColorStop(0, c + 'cc'); d.addColorStop(.3, c + '55'); d.addColorStop(1, c + '00'); g.fillStyle = d; g.fillRect(0, 0, 80, 80); glow.set(c, s); } return glow.get(c); };
@@ -383,68 +571,128 @@ const crayon = (g, x, y, col) => {
   g.fillStyle = '#00000038'; g.fillRect(8, -200, 12, 165); g.fillStyle = '#17181f'; for (const q of [-64, -178]) g.fillRect(-20, q, 40, 7); g.fillStyle = '#ffffff50'; g.fillRect(-14, -160, 6, 90);
   g.restore();
 };
-const LEN = 24; /* seconds the drawing takes */
+const LEN = 24; /* seconds a drawing takes */
 const advance = (Q, target, ctxOf) => { while (Q.i < Q.list.length) { const s = Q.list[Q.i], f = (target - s.t0) / (s.t1 - s.t0), n = Math.min(s.p.length, 1 + Math.floor(Math.max(0, f) * s.p.length)); const c = ctxOf(s); for (; Q.j < n; Q.j++) seg(c, s, Q.j); if (f < 1) return s.p[Math.min(Q.j, s.p.length) - 1]; Q.i++; Q.j = 1; } return null; };
-const layerCtx = s => s.layer ? G2(P.sheets[s.layer - 1].c[0]) : bg;
-
-const paintPic = () => {
-  const t = P.t, tick = Math.floor(t * 4), started = P.i, live = P.done;
-  pg.clearRect(0, 0, W, H); pg.drawImage(base, 0, 0);
-  if (live) {
-    P.win.forEach(([x, y], i) => { if (Math.sin(t * .5 + i * 2.4) > -.2) { pg.fillStyle = YEL; pg.globalAlpha = .85; pg.fillRect(x - 3, y - 6, 6, 11); pg.globalAlpha = 1; } });
-    P.lights.forEach(([x, y, c], i) => { if ((i + Math.floor(t * 1.6)) % 3) pg.drawImage(halo(c), x - 40, y - 40); });
-    const z = 170 + 26 * Math.sin(t * 2.4); pg.drawImage(halo(YEL), 560 - z / 2, 420 - z / 2, z, z);
-    pg.drawImage(halo(ORG), 97 - 55, 388 - 55, 110, 110); pg.drawImage(P.flames[tick % 3], 67, 356);
-  }
-  const f = live ? tick % 2 : 0, put = (o, x, y, m) => { pg.save(); pg.translate(x + (m ? o.w : 0), y); if (m) pg.scale(-1, 1); pg.drawImage(o.c[f], 0, 0); pg.restore(); };
-  const begun = o => live || P.i < P.list.length && P.list[P.i].layer >= P.sheets.indexOf(o) + 1;
-  if (begun(P.car)) { const run = live ? 96 + 260 + 130 * Math.max(0, t - .6) : 356; put(P.car, run % (W + 280) - 260, P.car.y + (f ? 1.5 : 0)); }
-  P.kids.filter(begun).map(o => [o, ...P.at(o, live ? t : 0)]).sort((a, b) => a[2] - b[2]).forEach(([o, x, y, right]) => put(o, x - 53, y - 118, !right));
-  if (live) snow(pg, t, Math.min(1, t / 5));
+let open = false;
+const film = (cv, make, wait) => {
+  const g = G2(cv), base = mk(W, H), bg = G2(base); let P = null, hold = 0;
+  const ctxOf = s => s.layer ? G2(P.sheets[s.layer - 1].c[0]) : bg;
+  /* moving things live on their own small sheets, in two slightly different drawings that alternate */
+  const build = () => {
+    const sheets = [], more = [];
+    const sheet = (w, h, draw, x, y, k) => {
+      const o = { x, y, w, h, c: [mk(w, h), mk(w, h)] }; sheets.push(o); o.layer = sheets.length;
+      const a = draw(11 + o.layer, o.layer), b = draw(71 + o.layer, o.layer); o.late = b.out;
+      if (a.back) for (const c of o.c) { const q = G2(c); q.fillStyle = PAPER; q.beginPath(); a.back.forEach(([px, py]) => q.lineTo(px * k + 8, py * k + 8)); q.fill(); }
+      more.push(...a.out); return o;
+    };
+    const s = make(sheet), list = s.strokes.concat(more); let total = 0;
+    for (const q of list) { q.t0 = total; total += (6 + Math.pow(q.len, .8)) / q.fast; q.t1 = total; }
+    return { ...s, list, sheets, total, i: 0, j: 1, clock: 0, done: false, t: 0, spot: new Map() };
+  };
+  const paint = () => {
+    const t = P.t, tick = Math.floor(t * 4), live = P.done, f = live ? tick % 2 : 0;
+    g.clearRect(0, 0, W, H); g.drawImage(base, 0, 0);
+    const put = (o, x, y, m, turn = 0) => { P.spot.set(o.layer, [x, y, m, o.w]); g.save(); g.translate(x + o.w / 2, y + o.h / 2); g.rotate(turn); if (m) g.scale(-1, 1); g.drawImage(o.c[f], -o.w / 2, -o.h / 2); g.restore(); };
+    P.paint({ g, t, tick, live, f, put, begun: o => live || P.i < P.list.length && P.list[P.i].layer >= o.layer });
+  };
+  const F = {
+    get done() { return !P || P.done; },
+    finish() { hold = 0; advance(P, P.total + 1, ctxOf); P.done = true; P.t = STILL ? 6 : 0; for (const o of P.sheets) ink(G2(o.c[1]), o.late); paint(); },
+    start(now) { bg.clearRect(0, 0, W, H); g.clearRect(0, 0, W, H); P = build(); hold = now ? 0 : wait; if (STILL) F.finish(); },
+    step(dt, tock, b) {
+      if ((hold -= dt) > 0) return;
+      if (P.done) { if (tock) { P.t += b; paint(); } return; }
+      P.clock += dt; const tip = advance(P, P.clock / LEN * P.total, ctxOf); if (!tip) return F.finish();
+      paint(); const s = P.list[P.i], [x, y, m, w] = P.spot.get(s.layer) || [0, 0, 0, 0]; crayon(g, m ? x + w - tip[0] : x + tip[0], y + tip[1], s.col);
+    }
+  };
+  cv.onclick = () => { if (open && !P.done && hold <= 0) F.finish(); };
+  return F;
 };
-const finishPic = () => { advance(P, P.total + 1, layerCtx); P.done = true; P.t = STILL ? 6 : 0; for (const o of P.sheets) ink(G2(o.c[1]), o.late); paintPic(); };
-const startPic = () => { bg.clearRect(0, 0, W, H); P = buildPic(); if (STILL) finishPic(); };
+const films = [film($('pic'), newYork, 1.25), film($('pic2'), coast, 2.3)];
+/* the back of the folded panel, seen for a moment as the card opens */
+const drawFold = () => { const S = sketch(83, 0, { amp: 3, lw: 2.2 }), g = G2($('fold')); g.clearRect(0, 0, W, H); palm(S, 500, 1010, 470, 60, 3.4); S.fill(HUE.sand, 10, [[120, 1000], [880, 1000], [880, 1050], [120, 1050]], 20, .02); ink(g, S.out); };
 
 /* ---------- Greeting ---------- */
-const greet = G2($('greet')), gbase = mk(W, H), gb = G2(gbase); let Q = null;
+const greet = G2($('greet')), gbase = mk(W, H), gb = G2(gbase), sleeve = mk(W, H), gs = G2(sleeve); let Q = null, showing = 1, wanted = 1;
 const startGreet = () => {
-  gb.clearRect(0, 0, W, H); const S = sketch(23, 0, { amp: 2.2 }), wire = [], bulbs = [];
+  gb.clearRect(0, 0, W, H); gs.clearRect(0, 0, W, H); const S = sketch(23, 0, { amp: 2.2 }), wire = [], bulbs = [];
   for (let i = 0; i <= 40; i++) { const x = 20 + i * 24; wire.push([x, 34 + 34 * Math.abs(Math.sin((x - 20) / 960 * Math.PI * 3))]); }
   S.line(GRN, 5, wire, { fast: 2 });
   for (let i = 2; i < 40; i += 3) { const [x, y] = wire[i], c = BRIGHT[bulbs.length % 5], b = curve([[x - 4, y + 4], [x - 11, y + 20], [x, y + 35], [x + 11, y + 20], [x + 4, y + 4]]); S.fill(c, 6, b, 6, .2); bulbs.push([x, y + 20, c]); }
-  write(S, 'Merry Christmas', 500, 192, 8.5, 10, BRIGHT);
-  write(S, 'and', 500, 247, 3.7, 5.5, [WHT]); write(S, 'Happy Holidays', 500, 328, 6.5, 8, [YEL, PNK, BLU, RED, GRN, WHT]);
-  const E = sketch(29, 0, { amp: 3 }), env = [[180, 724], [820, 724], [820, 1118], [180, 1118]], heart = curve([[500, 905], [462, 868], [470, 832], [500, 846], [530, 832], [538, 868], [500, 905]]);
+  if (simple) {
+    write(S, 'Merry', 500, 224, 12, 13, BRIGHT); write(S, 'Christmas', 500, 371, 12, 13, [2, 0, 1, 5, 3, 4].map(i => BRIGHT[i]));
+    write(S, 'and', 500, 440, 4.7, 6.5, [WHT]); write(S, 'Happy Holidays', 500, 540, 7.9, 9.5, [1, 4, 3, 0, 2, 5].map(i => BRIGHT[i]));
+  } else {
+    write(S, 'Merry Christmas', 500, 192, 8.5, 10, BRIGHT);
+    write(S, 'and', 500, 247, 3.7, 5.5, [WHT]); write(S, 'Happy Holidays', 500, 328, 6.5, 8, [3, 4, 2, 0, 1, 5].map(i => BRIGHT[i]));
+  }
+  const E = sketch(29, 1, { amp: 3 }), env = [[180, 724], [820, 724], [820, 1118], [180, 1118]], heart = curve([[500, 905], [462, 868], [470, 832], [500, 846], [530, 832], [538, 868], [500, 905]]);
   if (hasLetter) {
     E.fill('#c93a45', 9, [[186, 716], [500, 512], [814, 716]], 26, .3).line(RED, 9, [[180, 722], [500, 506], [820, 722]]);
     E.cut(heart).fill(RED, 12, env, 15, -.35).line('#ff8a8a', 9, env, { shut: 1 }).line('#ff8a8a', 7, [[186, 1110], [500, 890], [814, 1110]]);
     E.cuts.length = 0; E.fill(YEL, 8, heart, 8, .4).line(YEL, 7, heart);
-    if (sending) ink(gb, E.out); else S.out.push(...E.out);
+    if (sending) ink(gs, E.out); else S.out.push(...E.out);
   }
   let total = 0; for (const q of S.out) { q.t0 = total; total += (14 + Math.pow(q.len, .8)) / q.fast; q.t1 = total; }
   Q = { list: S.out, total, i: 0, j: 1, clock: 0, t: 0, bulbs, done: false }; if (STILL) finishGreet();
 };
-const paintGreet = () => { greet.clearRect(0, 0, W, H); greet.drawImage(gbase, 0, 0); if (Q.done) Q.bulbs.forEach(([x, y, c], i) => { if ((i + Math.floor(Q.t * 1.6)) % 3) greet.drawImage(halo(c), x - 40, y - 40); }); };
-const finishGreet = () => { advance(Q, Q.total + 1, () => gb); Q.done = true; paintGreet(); if (!sending) letterOut(); };
+const greetCtx = s => s.layer ? gs : gb;
+const paintGreet = () => { greet.clearRect(0, 0, W, H); greet.drawImage(gbase, 0, 0); if (showing > .03) { greet.globalAlpha = showing; greet.drawImage(sleeve, 0, 0); greet.globalAlpha = 1; } if (Q.done) Q.bulbs.forEach(([x, y, c], i) => { if ((i + Math.floor(Q.t * 1.6)) % 3) greet.drawImage(halo(c), x - 40, y - 40); }); };
+const finishGreet = () => { advance(Q, Q.total + 1, greetCtx); Q.done = true; paintGreet(); if (!sending) letterOut(); };
 
 /* ---------- Cover ---------- */
-const face = G2($('face')), covers = [0, 1].map(v => {
+/* Santa on holiday, surfing behind the taxi on a string of lights */
+const beachSanta = (S, hitch) => {
+  const SKIN = '#f6cbaa', SHADE = '#c98d6c', { line, fill, dab } = S, limb = (w, p) => { line(SHADE, w + 7, p, { c: 1, amp: 1 }); line(SKIN, w, p, { c: 1, amp: 1 }); line(SKIN, w * .7, p, { c: 1, amp: 1 }); };
+  /* the wave, and his board */
+  const wave = curve([[14, 872], [16, 800], [30, 742], [66, 716], [92, 736], [78, 764], [74, 806], [150, 838], [330, 838], [470, 846], [560, 872]]);
+  fill(BLU, 12, wave, 14, .12).line(TEAL, 10, [[40, 852], [160, 860], [300, 856], [500, 866]], { c: 1 }).line(WHT, 13, wave.slice(0, -1));
+  for (const [x, y] of [[104, 716], [120, 744], [98, 694], [132, 772], [440, 812], [462, 828], [428, 836]]) dab(WHT, 13, x, y, 5);
+  const board = curve([[58, 802], [130, 824], [270, 822], [380, 796], [424, 762], [330, 780], [180, 792], [58, 802]]); fill(ORG, 11, board, 9, .1).line(ORG, 9, board).line(WHT, 7, [[100, 808], [240, 808], [370, 784]], { c: 1 });
+  /* legs, board shorts */
+  limb(23, [[176, 716], [140, 748], [146, 794]]); limb(23, [[218, 716], [272, 740], [276, 786]]);
+  const shorts = [[158, 688], [234, 688], [266, 738], [226, 758], [197, 726], [170, 762], [124, 746]]; fill(RED, 12, shorts, 8, .3).line(RED, 8, shorts, { shut: 1 }).line(WHT, 13, [[122, 748], [170, 764]]).line(WHT, 13, [[226, 760], [268, 740]]);
+  /* an ordinary build with a bit of a belly */
+  const body = curve([[146, 572], [162, 550], [196, 544], [232, 550], [248, 570], [248, 610], [254, 652], [240, 694], [160, 694], [146, 652], [150, 610], [146, 572]]);
+  limb(21, [[236, 568], [288, 606], [342, 640], [384, 650]]); limb(21, [[156, 570], [112, 582], [82, 548], [70, 502]]);
+  fill(SKIN, 13, body, 7.5, .4).line(SHADE, 5, body);
+  line(SHADE, 4, [[168, 604], [180, 611], [191, 605]], { c: 1, amp: .8 }).line(SHADE, 4, [[205, 605], [217, 611], [229, 603]], { c: 1, amp: .8 }).line(SHADE, 4, [[166, 672], [198, 682], [234, 670]], { c: 1, amp: 1 }).dab(SHADE, 7, 199, 656, 3);
+  dab(SKIN, 28, 68, 492, 6); for (const [x, y] of [[50, 470], [62, 460], [76, 460], [88, 470]]) line(SKIN, 8, [[68 + (x - 68) * .4, 488], [x, y]], { amp: .8 });
+  line('#20222b', 10, [[160, 694], [238, 694]], { amp: 1 }).dab(YEL, 13, 198, 694, 7, 0);
+  /* head: beard, shades, hat streaming in the wind */
+  fill(SKIN, 9, ring(202, 486, 32), 7, 0); const beard = curve([[166, 490], [164, 524], [182, 554], [208, 562], [232, 548], [242, 520], [238, 490], [220, 504], [202, 498], [184, 504], [166, 490]]); fill(WHT, 10, beard, 7, .2).line(WHT, 9, beard);
+  line(RED, 6, [[196, 516], [208, 522], [220, 514]], { c: 1, amp: .8 }); fill('#20222b', 8, [[180, 472], [204, 472], [202, 490], [184, 490]], 5, 0).fill('#20222b', 8, [[212, 472], [238, 472], [234, 490], [214, 490]], 5, 0).line('#20222b', 6, [[170, 474], [240, 474]], { amp: .8 });
+  const hat = [[168, 458], [238, 454], [214, 420], [160, 410], [104, 430]]; fill(RED, 11, hat, 8, .1).line(RED, 8, hat, { shut: 1 }).line(WHT, 17, [[164, 462], [242, 456]]).dab(WHT, 26, 98, 434, 7);
+  /* the tow rope is a string of lights */
+  const rope = curve([[384, 650], [420, 694], [456, 726], hitch]); line(GRN, 7, rope); rope.forEach(([x, y], i) => i % 5 === 2 && dab(BRIGHT[(i / 5 | 0) % 6], 17, x, y + 11, 5, 1.57)); dab(SKIN, 23, 384, 650, 8);
+};
+const face = G2($('face')), drawCover = () => [0, 1].map(v => {
   const c = mk(W, H), g = G2(c), S = sketch(31, 0, { amp: 3 });
-  write(S, 'Ho ho', 470, 222, 15.5, 16, [RED, WHT, GRN, YEL], 2); write(S, 'honk!', 545, 412, 15.5, 16, [PNK, YEL, BLU, RED, WHT], 2);
-  S.fill(WHT, 11, [[30, 828], [970, 828], [970, 866], [30, 866]], 14, .01, { amp: 5 });
-  ink(g, S.out); ink(g, taxi(v ? 77 : 12, 0, { ox: 130, oy: 454, k: 3.25, amp: 2.6, lw: 2.35 }).out); return c;
+  write(S, 'Ho ho', 470, 222, 15.5, 16, [0, 5, 2, 1].map(i => BRIGHT[i]), 2); write(S, 'honk!', 545, 412, 15.5, 16, [4, 1, 3, 0, 5].map(i => BRIGHT[i]), 2);
+  S.fill(WHT, 12, [[520, 828], [976, 828], [976, 872], [560, 872]], 13, .01, { amp: 5 });
+  ink(g, S.out); const B = sketch(v ? 61 : 37, 0, { amp: 2 }); beachSanta(B, [500, 766]); ink(g, B.out);
+  ink(g, taxi(v ? 77 : 12, 0, { ox: 482, oy: 582, k: 2.12, amp: 2.2, lw: 1.65 }).out); return c;
 });
-let ct = 0; const paintFace = () => { face.clearRect(0, 0, W, H); face.drawImage(covers[STILL ? 0 : Math.floor(ct * 3) % 2], 0, 0); snow(face, ct + 3, .75); };
+/* the button is coloured in with a wine red crayon, with a thin white edge */
+const drawButton = () => {
+  const c = $('wax'), w = $('open').clientWidth * 2, h = $('open').clientHeight * 2; if (!w) return; c.width = w; c.height = h;
+  const S = sketch(47, 0, { amp: 2.4 }), a = 16, b = 40, WINE = '#9b1c3c', edge = curve([[b, a + 3], [w * .35, a - 2], [w * .68, a + 3], [w - b, a], [w - a - 4, a + 14], [w - a, h / 2], [w - a - 5, h - a - 12], [w - b, h - a], [w * .62, h - a - 3], [w * .3, h - a + 2], [b, h - a - 1], [a + 4, h - a - 14], [a, h / 2], [a + 5, a + 13], [b, a + 3]]);
+  S.fill(WINE, 15, edge, 11, -.12).fill(WINE, 13, edge, 13, .5).line(WHT, 4.5, edge, { amp: 1.6 }); ink(G2(c), S.out);
+};
+let covers = [], ct = 0; const paintFace = () => { face.clearRect(0, 0, W, H); face.drawImage(covers[STILL ? 0 : Math.floor(ct * 3) % 2], 0, 0); snow(face, ct + 3, .75); };
 
 /* ---------- Clock ---------- */
-let open = false, last = 0, hold = 0, beat = 0;
+let last = 0, hold = 0, beat = 0;
 const loop = now => {
   requestAnimationFrame(loop); const dt = Math.min(.05, (now - last) / 1000); last = now; beat += dt;
   const step = beat >= .08; const b = beat; if (step) beat = 0;
-  if (!open || hold > 0) { if (step) { ct += b; paintFace(); } if (open) hold -= dt; return; }
-  if (!P.done) { P.clock += dt; const tip = advance(P, P.clock / LEN * P.total, layerCtx); if (!tip) finishPic(); else { paintPic(); const s = P.list[P.i], o = s.layer && P.sheets[s.layer - 1]; crayon(pg, tip[0] + (o ? o.x : 0), tip[1] + (o ? o.y : 0), s.col); } }
-  else if (step) { P.t += b; paintPic(); }
-  if (!Q.done) { Q.clock += dt; const tip = advance(Q, Q.clock / 8 * Q.total, () => gb); if (!tip) finishGreet(); else { paintGreet(); crayon(greet, tip[0], tip[1], Q.list[Q.i].col); } }
+  if (!open || hold > 0) { if (step) { ct += b; paintFace(); } if (open) hold -= dt; }
+  if (!open) return;
+  if (step) showing += (wanted - showing) * .3;
+  films.forEach(F => F.step(dt, step, b)); if (hold > 0) return;
+  if (!Q.done) { Q.clock += dt; const tip = advance(Q, Q.clock / 8 * Q.total, greetCtx); if (!tip) finishGreet(); else { paintGreet(); crayon(greet, tip[0], tip[1], Q.list[Q.i].col); } }
   else if (step) { Q.t += b; paintGreet(); }
 };
 
@@ -511,118 +759,148 @@ const pack = (() => {
 /* A card is [to, letter, from], plus [shop, amount, code or link, PIN] when it has a gift card. Links made before gift cards have three parts and still open.
    pack() uses ~ and | itself, so a gift card's own ~ and | travel as control characters: a code must arrive exactly as typed. */
 const hide = s => s.trim().replace(/~/g, '\x01').replace(/\|/g, '\x02'), show = s => s.replace(/\x01/g, '~').replace(/\x02/g, '|');
-const parts = (v, n = v[1].length) => { const g = v.slice(3).map(hide); return [v[0], v[1].slice(0, n), v[2], ...(g.some(Boolean) ? g : [])]; };
-const enc = (v, n) => 'c-' + pack.in(parts(v, n)), dec = h => { try { const a = pack.out(h.slice(3)); return a && a.map((s, i) => i > 2 ? show(s) : s); } catch { return null; } };
+const parts = (v, n = v[1].length) => { const g = simple ? [] : v.slice(3).map(hide); return [v[0], v[1].slice(0, n), v[2], ...(g.some(Boolean) ? g : [])]; };
+const enc = (v, n) => (simple ? 'n-' : 'c-') + pack.in(parts(v, n)), dec = h => { try { const a = pack.out(h.slice(3)); return a && a.map((s, i) => i > 2 ? show(s) : s); } catch { return null; } };
 const baked = $('baked') ? JSON.parse($('baked').textContent) : null;
 const el = (t, a = {}, ...k) => { const e = Object.assign(document.createElement(t), a); e.append(...k); return e; };
 /* the handwriting font leaves a gap after curly quotes, which phones type by themselves */
 const plain = s => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 const say = (...x) => $('say').replaceChildren(...x);
 const BLANK = ['', '', '', '', '', '', ''], full = a => BLANK.map((_, i) => String(a[i] ?? ''));
-let vals = BLANK.slice(), gifting = false, sending = false, hasLetter = true, dl = null, wait = 0, later = 0;
+/* two styles: a letter in an envelope, with room for a gift card, or a short message written on the card */
+let simple = false;
+let vals = BLANK.slice(), gifting = false, sending = false, hasLetter = true, dl = null, wait = 0, later = 0, calm = 0, fade = 0;
 /* says where to go when a letter will not fit in a claude.ai link */
 const tooLong = () => {
   if (enc(vals).length <= MAX) return false;
   say('This card is too long for a claude.ai link. Write it on your own site instead: ', el('a', { href: SITE_URL, textContent: SITE_URL.replace(/^https:\/\/|\/$/g, ''), target: '_blank', rel: 'noopener', style: 'color:var(--sun)' })); return true;
 };
-const tag = () => { $('tag').textContent = vals[0].trim() ? 'To ' + vals[0].trim() : ''; $('tag').style.fontSize = vals[0].length > 14 ? 'clamp(17px,5.4cqw,32px)' : ''; const who = vals[0].trim().split(/\s+/)[0]; $('link').textContent = who ? `Copy ${who.slice(0, 14)}'s link` : 'Copy the link'; };
+const short = () => { const n = vals[0].trim(); return n.length > 14 ? n.split(/\s+/)[0].slice(0, 14) : n; };
+const tag = () => { const n = plain(vals[0].trim()); $('open').lastElementChild.textContent = n ? 'Open the card for ' + n : 'Open the card'; const who = short(); $('link').textContent = who ? `Copy ${who}'s link` : 'Copy the link'; };
 /* A dark paper gift card with a crayon ribbon, redrawn whenever its size changes */
 const wrap = box => {
-  const c = el('canvas', { ariaHidden: 'true' }); box.prepend(c, el('span', { className: 'tape' })); box.style.backgroundImage = tile;
+  const c = el('canvas', { ariaHidden: 'true' }); box.prepend(c); box.style.backgroundImage = tile;
   const o = new ResizeObserver(() => {
     if (!box.isConnected) return o.disconnect();
     const w = box.clientWidth, h = box.clientHeight; if (!w || c.width === w * 2 && c.height === h * 2) return;
     c.width = w * 2; c.height = h * 2; const S = sketch(61, 0, { amp: 2 }), x = w * .27, y = Math.min(h, 200);
     S.line(YEL, 7, [[14, 14], [w * 2 - 14, 14], [w * 2 - 14, h * 2 - 14], [14, h * 2 - 14]], { shut: 1 });
-    S.fill(RED, 9, [[x - 15, 20], [x + 15, 20], [x + 15, h * 2 - 20], [x - 15, h * 2 - 20]], 9, .2);
-    const k = Math.min(1.25, w / 260), at = q => q.map(([a, b]) => [x + a * k, y + b * k]);
-    for (const m of [-1, 1]) { const loop = curve(at([[0, 0], [22 * m, -34], [54 * m, -40], [62 * m, -10], [44 * m, 14], [0, 0]])); S.fill(RED, 7, loop, 8, .5 * m).line('#ff9a9a', 6, loop).line(RED, 11, at([[0, 4], [20 * m, 34], [30 * m, 66]]), { c: 1 }); }
-    S.fill('#ff9a9a', 8, ring(x, y, 10 * k), 6, .2); ink(G2(c), S.out);
+    S.fill(RED, 9, [[x - 15, 20], [x + 15, 20], [x + 15, h * 2 - 20], [x - 15, h * 2 - 20]], 9, .2); bow(S, x, y, Math.min(1.25, w / 260)); ink(G2(c), S.out);
   }); o.observe(box); return box;
+};
+const bow = (S, x, y, k) => {
+  const at = q => q.map(([a, b]) => [x + a * k, y + b * k]);
+  for (const m of [-1, 1]) { const loop = curve(at([[0, 0], [22 * m, -34], [54 * m, -40], [62 * m, -10], [44 * m, 14], [0, 0]])); S.fill(RED, 7, loop, 8, .5 * m).line('#ff9a9a', 6, loop).line(RED, 11, at([[0, 4], [20 * m, 34], [30 * m, 66]]), { c: 1 }); }
+  S.fill('#ff9a9a', 8, ring(x, y, 10 * k), 6, .2);
+};
+const giftEnv = () => {
+  const c = mk(264, 176), S = sketch(67, 0, { amp: 2 }), e = [[12, 22], [252, 22], [252, 164], [12, 164]]; c.ariaHidden = 'true';
+  S.fill(GRN, 9, e, 9.5, -.35).line('#a5f0bb', 7, e, { shut: 1 }).line('#a5f0bb', 6, [[14, 24], [132, 104], [250, 24]]); bow(S, 132, 98, .82); ink(G2(c), S.out);
+  const b = el('button', { type: 'button', id: 'env', className: 'env' }, c, el('span', {}, el('b'), el('small'))); b.onclick = () => showGift(!$('col').classList.contains('gifted')); return b;
+};
+/* slides the gift card out over the letter, or back into its envelope */
+const showGift = (v, focus = true) => {
+  const g = document.querySelector('.gift'), b = $('env'); $('col').classList.toggle('gifted', !!(v && g)); if (!g) return;
+  g.inert = !v; const who = short();
+  b.querySelector('b').textContent = sending ? `Gift card${who ? ' for ' + who : ''}` : v ? 'Your gift card' : "There's a gift for you"; b.querySelector('small').textContent = v ? 'Tap to tuck it back in' : sending ? 'Tap to see or change it' : 'Tap to open it'; b.ariaExpanded = String(!!v);
+  if (focus) (v ? g.querySelector('input,button,a') : b)?.focus({ preventScroll: !v }); if (v) g.scrollIntoView({ block: 'nearest', behavior: STILL ? 'auto' : 'smooth' });
 };
 const link = s => { try { const u = new URL(/^www\./i.test(s) ? 'https://' + s : s); return u.protocol === 'https:' ? u : null; } catch { return null; } };
 const giftFor = ([shop, sum, code, pin]) => {
-  const box = el('section', { className: 'gift', ariaLabel: 'Gift card' }), go = el('button', { type: 'button', className: 'go', textContent: 'Open your gift card' });
-  box.append(el('span', { className: 'shop', textContent: shop || 'A gift for you' })); if (sum) box.append(el('strong', { className: 'sum', textContent: sum })); box.append(go);
-  go.onclick = () => {
-    const u = link(code), out = [];
-    if (u) out.push(el('a', { className: 'btn', href: u.href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Claim your gift' }), el('small', { textContent: 'Opens ' + u.hostname.replace(/^www\./, '') }));
-    else if (code) { const b = el('button', { type: 'button', className: 'go', textContent: 'Copy the code' }), t = el('code', { textContent: code }); b.onclick = async () => { try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren(t); b.textContent = 'Selected, now copy it'; } }; out.push(t, b); }
-    if (pin) out.push(el('small', {}, 'PIN ', el('code', { textContent: pin })));
-    go.replaceWith(...out); out[0]?.tagName !== 'CODE' ? out[0]?.focus() : out[1].focus(); settle();
-  };
+  const box = el('section', { className: 'gift', ariaLabel: 'Gift card' }), u = link(code);
+  box.append(el('span', { className: 'shop', textContent: shop || 'A gift for you' })); if (sum) box.append(el('strong', { className: 'sum', textContent: sum }));
+  if (u) box.append(el('a', { className: 'btn', href: u.href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Claim your gift' }), el('small', { textContent: 'Opens ' + u.hostname.replace(/^www\./, '') }));
+  else if (code) { const b = el('button', { type: 'button', className: 'go', textContent: 'Copy the number' }), t = el('code', { textContent: code }); b.onclick = async () => { try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren(t); b.textContent = 'Selected, now copy it'; } }; box.append(t, b); }
+  if (pin) box.append(el('small', {}, 'PIN ', el('code', { textContent: pin })));
   return wrap(box);
 };
-const ROOM = 1000;
-const grow = () => { const e = $('msg'); if (e) { e.style.minHeight = e.style.height = '0'; const h = e.scrollHeight; e.style.height = ''; e.style.minHeight = h + 'px'; $('count').textContent = `${vals[1].length.toLocaleString('en-US')} of 1,000`; } settle(); };
-/* on a phone the letter can hang below the card: push the buttons down by as much; elsewhere it scrolls */
-const settle = () => { const L = $('letter'), n = $('note'), h = $('inside').offsetHeight; $('card').style.marginBottom = L.classList.contains('out') ? Math.max(0, Math.round(L.offsetHeight - h * .685 + 6)) + 'px' : ''; $('more').textContent = document.querySelector('#note .gift') ? "Keep reading, there's a gift ↓" : 'Keep reading ↓'; $('more').hidden = sending || n.scrollHeight - n.scrollTop - n.clientHeight < 14; };
-const letterOut = () => { if (!open || !hasLetter) return; $('letter').classList.add('out'); $('letter').inert = false; grow(); };
-const letterIn = () => { clearTimeout(later); $('letter').classList.remove('out'); $('letter').inert = true; $('note').scrollTop = 0; settle(); };
+const room = () => simple ? 260 : 1000;
+/* a short message shrinks a little before it has to scroll */
+const fit = e => { if (!e) return; e.style.fontSize = ''; let z = parseFloat(getComputedStyle(e).fontSize); while (e.scrollHeight > e.clientHeight + 1 && z > 16) e.style.fontSize = (z -= 1) + 'px'; };
+const count = () => { if ($('count')) $('count').textContent = `${vals[1].length.toLocaleString('en-US')} of ${room().toLocaleString('en-US')}`; };
+const grow = () => { count(); if (simple) { fit($('short').querySelector('textarea,p')); return settle(); } const e = $('msg'); if (e) { e.style.minHeight = e.style.height = '0'; const h = e.scrollHeight; e.style.height = ''; e.style.minHeight = h + 'px'; } settle(); };
+/* a long letter and its gift can hang below the middle panel: make room for them */
+let told = false;
+const settle = () => {
+  const C = $('col'), n = $('note'), h = $('cover').offsetHeight, out = C.classList.contains('out'), rest = n.scrollHeight - n.scrollTop - n.clientHeight;
+  $('card').style.setProperty('--x', (out ? Math.max(0, Math.round(C.offsetHeight - h * .685 + 10)) : 0) + 'px'); $('more').hidden = sending || rest < 14;
+  if (out && !sending && !told && rest < 14 && $('env') && $('env').getBoundingClientRect().top < innerHeight) { told = true; setTimeout(() => $('env')?.classList.add('nudge'), STILL ? 0 : 2300); }
+};
+const letterOut = () => { if (!open || !hasLetter || $('col').classList.contains('out')) return; $('col').classList.add('out'); $('col').inert = false; grow(); fade = setTimeout(() => { wanted = 0; if (STILL) { showing = 0; paintGreet(); } }, STILL ? 0 : 1500); };
+const setStyle = v => {
+  simple = v; try { localStorage.setItem('card-style', v ? 'short' : 'letter'); } catch {}
+  letterIn(); note(); startGreet(); if (!simple && open) later = setTimeout(letterOut, STILL ? 0 : 500);
+  say(!simple ? 'This one is a letter, with room for a gift card.' : vals[1].length > 260 ? `A short card looks best under 260 characters. Yours is ${vals[1].length}.` : 'This one is a short card.');
+};
+const letterIn = () => { clearTimeout(later); clearTimeout(fade); showing = wanted = 1; showGift(false, false); told = false; $('env')?.classList.remove('nudge'); $('col').classList.remove('out'); $('col').inert = true; $('note').scrollTop = 0; settle(); };
 /* remembers an unfinished card in this browser, but never a gift card's code or PIN */
 const keep = () => { try { localStorage.setItem('card-draft', JSON.stringify([...vals.slice(0, 5), '', ''])); } catch {} };
-const noCode = () => { if (!gifting || vals[5].trim()) return false; say('Add the code or link for the gift card, or remove it.'); $('code').focus(); return true; };
+const noCode = () => { if (simple || !gifting || vals[5].trim()) return false; say('Add the gift card number or link, or remove the gift card.'); showGift(true); $('code').focus(); return true; };
 const note = () => {
-  const box = $('note'); box.replaceChildren();
-  const got = (location.hash.startsWith('#c-') && dec(location.hash)) || baked; sending = !got; if (got) vals = full(got);
+  const box = simple ? $('short') : $('note'), tuck = $('tuck'); for (const e of [$('short'), $('note'), tuck]) e.replaceChildren(); $('card').classList.toggle('plain', simple);
+  const got = (/^#[csn]-/.test(location.hash) && dec(location.hash)) || baked; sending = !got; if (got) vals = full(got);
   if (got) {
-    const [to, msg, from] = vals.map(s => plain(s.trim())), g = vals.slice(3).map(s => s.trim()); hasLetter = !!(msg || from || g.some(Boolean));
+    const [to, msg, from] = vals.map(s => plain(s.trim())), g = vals.slice(3).map(s => s.trim()); hasLetter = !simple && !!(msg || from || g.some(Boolean));
     if (to) box.append(el('div', { className: 'row' }, el('span', { textContent: 'To' }), el('b', { textContent: to })));
     box.append(el('p', { textContent: msg }));
     if (from) box.append(el('div', { className: 'row from' }, el('span', { textContent: 'From' }), el('b', { textContent: from })));
-    if (g.some(Boolean)) box.append(giftFor(g));
+    if (!simple && g.some(Boolean)) tuck.append(giftFor(g), giftEnv());
   } else {
-    hasLetter = true;
+    hasLetter = !simple;
     const f = (i, e) => { e.value = vals[i]; e.addEventListener('input', () => { if (i < 3 && plain(e.value) !== e.value) { const c = e.selectionStart; e.value = plain(e.value); e.setSelectionRange(c, c); } vals[i] = e.value; tag(); say(); clearTimeout(wait); wait = setTimeout(tooLong, 700); keep(); if (i === 1) grow(); }); return e; };
     box.append(
       el('div', { className: 'row' }, el('label', { htmlFor: 'to', textContent: 'To' }), f(0, el('input', { id: 'to', maxLength: 40, placeholder: 'their name', autocomplete: 'off' }))),
-      f(1, el('textarea', { id: 'msg', rows: 1, maxLength: ROOM, placeholder: 'Write your letter here. It can be nice and long.', ariaLabel: 'Your letter' })),
+      f(1, el('textarea', { id: 'msg', rows: 1, maxLength: room(), placeholder: simple ? 'Write a short message here' : 'Write your letter here. It can be nice and long.', ariaLabel: simple ? 'Your message' : 'Your letter' })),
       el('div', { className: 'row from' }, el('span', { id: 'count', className: 'count' }), el('label', { htmlFor: 'from', textContent: 'From' }), f(2, el('input', { id: 'from', maxLength: 40, placeholder: 'your name', autocomplete: 'off' }))));
-    if (gifting) {
+    if (simple) { /* no gift card on a short card */ } else if (gifting) {
       const q = (i, id, text, placeholder, maxLength) => el('label', { htmlFor: id }, text, f(i, el('input', { id, placeholder, maxLength, autocomplete: 'off', spellcheck: false, autocapitalize: 'off' })));
-      const off = el('button', { type: 'button', id: 'nogift', textContent: 'Remove the gift card' }); off.onclick = () => { gifting = false; vals.fill('', 3); keep(); note(); say(); $('addgift').focus(); };
-      box.append(wrap(el('section', { className: 'gift', ariaLabel: 'Gift card' }, q(3, 'shop', 'Gift card for', 'store name', 40), q(4, 'sum', 'Amount', '$25', 20), q(5, 'code', 'Code or link', 'paste it here', 600), q(6, 'pin', 'PIN', 'if it has one', 20), el('small', { textContent: 'Anyone who has their link can use this gift card, so send it only to them.' }), off)));
-    } else { const add = el('button', { type: 'button', id: 'addgift', textContent: 'Add a gift card' }); add.onclick = () => { gifting = true; note(); $('shop').focus(); $('nogift').scrollIntoView({ block: 'nearest', behavior: STILL ? 'auto' : 'smooth' }); }; box.append(add); }
+      const ok = el('button', { type: 'button', className: 'go', textContent: 'Done' }), off = el('button', { type: 'button', id: 'nogift', textContent: 'Remove' }); ok.onclick = () => showGift(false);
+      off.onclick = () => { gifting = false; vals.fill('', 3); keep(); note(); say(); $('addgift').focus(); };
+      tuck.append(wrap(el('section', { className: 'gift', ariaLabel: 'Gift card' }, el('div', { className: 'pair' }, q(3, 'shop', 'Gift card for', 'store name', 40), q(4, 'sum', 'Amount', '$25', 20)), q(5, 'code', 'Card number or link', 'paste it here', 600), q(6, 'pin', 'PIN', 'if it has one', 20), el('small', { textContent: 'Anyone who has their link can use this gift card, so send it only to them.' }), el('div', { className: 'btns' }, ok, off))), giftEnv());
+    } else { const add = el('button', { type: 'button', id: 'addgift', textContent: 'Add a gift card' }); add.onclick = () => { gifting = true; note(); showGift(true); }; tuck.append(add); }
   }
-  $('link').hidden = $('next').hidden = !sending; $('save').hidden = !sending || !dl; tag(); grow();
+  $('col').classList.toggle('hasgift', !!$('env')); $('col').classList.toggle('canadd', !!$('addgift')); showGift(false, false);
+  $('link').hidden = $('next').hidden = $('style').hidden = !sending; $('style').textContent = simple ? 'Switch to a letter' : 'Switch to a short card'; $('save').hidden = !sending || !dl; tag(); grow();
 };
 $('link').onclick = async () => {
-  clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a letter first.'); if (noCode() || tooLong()) return;
+  clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a message first.'); if (noCode() || tooLong()) return;
   const url = LINK_TO + '#' + enc(vals), who = vals[0].trim() || 'them';
   try { await navigator.clipboard.writeText(url); say(`Copied. Send it to ${who}.${LINK_TO === CARD_URL ? ' It opens for anyone this card is shared with.' : ''}`); }
   catch { const i = el('input', { value: url, readOnly: true, ariaLabel: 'Link to copy' }); say('Copy this link:', i); i.select(); }
 };
 $('save').onclick = async () => {
   if (noCode()) return;
-  const who = vals[0].trim().replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/ +/g, ' '), data = JSON.stringify(vals.map(s => s.trim())).replace(/</g, '\\u003c'), end = '</' + 'script>';
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Christmas card${who ? ' for ' + who : ''}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Patrick+Hand&display=swap"><style id="css">${SRC.css}</style></head><body>${SRC.body}<script id="baked" type="application/json">${data}${end}<script id="js">${SRC.js}${end}</body></html>`;
+  const who = vals[0].trim().replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/ +/g, ' '), data = JSON.stringify(vals.slice(0, simple ? 3 : 7).map(s => s.trim())).replace(/</g, '\\u003c'), end = '</' + 'script>';
+  const html = `<!DOCTYPE html><html lang="en" data-style="${simple ? 'short' : 'letter'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Christmas card${who ? ' for ' + who : ''}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Patrick+Hand&display=swap"><style id="css">${SRC.css}</style></head><body>${SRC.body}<script id="baked" type="application/json">${data}${end}<script id="js">${SRC.js}${end}</body></html>`;
   try { await dl.save({ filename: `Christmas card${who ? ' for ' + who : ''}.html`, data: html }); say('Saved. It opens in any web browser on a computer.'); }
   catch (e) { say(e?.code === 'declined' ? '' : 'That did not save here. Copy the link instead.'); }
 };
 $('next').onclick = () => { vals = full(['', '', vals[2]]); gifting = false; keep(); note(); say('A fresh card. Who is this one for?'); $('note').scrollTop = 0; $('to').focus(); };
 
 const setOpen = (v, quick = STILL) => {
-  if (v === open) return; open = v; say(); $('card').classList.toggle('quick', quick);
-  $('card').classList.toggle('open', v); $('inside').inert = !v; $('back').inert = !v; $('front').inert = v; letterIn();
+  if (v === open) return; open = v; say(); clearTimeout(calm); $('card').classList.remove('set'); $('card').classList.toggle('quick', quick);
+  $('card').classList.toggle('open', v); for (const i of ['inside', 'back', 'west']) $(i).inert = !v; $('front').inert = v; letterIn();
   if (!v) return;
-  hold = quick ? 0 : 1.25; startPic(); startGreet();
-  if (quick) { if (!P.done) finishPic(); if (!Q.done) finishGreet(); letterOut(); }
-  else { pg.clearRect(0, 0, W, H); paintGreet(); if (sending) later = setTimeout(letterOut, 1300); }
+  hold = quick ? 0 : 1.25; films.forEach(F => F.start()); startGreet(); calm = setTimeout(() => $('card').classList.add('set'), 2600);
+  if (quick) { films.forEach(F => F.done || F.finish()); if (!Q.done) finishGreet(); letterOut(); }
+  else { paintGreet(); if (sending) later = setTimeout(letterOut, 2300); }
 };
 const SRC = { css: $('css').textContent, js: $('js').textContent, body: [...document.body.children].filter(e => e.matches('main,.bar,#say')).map(e => e.outerHTML).join('') };
 const tile = paperTile(); document.querySelectorAll('.page').forEach(e => e.style.backgroundImage = tile);
+covers = drawCover(); drawFold(); drawButton();
 $('front').onclick = () => setOpen(true); $('shut').onclick = () => { setOpen(false); $('open').focus(); };
-$('again').onclick = () => { if (!sending) letterIn(); $('card').classList.remove('quick'); startPic(); startGreet(); };
-$('inside').onclick = letterOut; $('more').onclick = () => { const n = $('note'); n.scrollBy({ top: n.clientHeight * .8, behavior: STILL ? 'auto' : 'smooth' }); };
-$('note').addEventListener('scroll', settle, { passive: true }); const ro = new ResizeObserver(grow); ro.observe($('inside')); const lo = new ResizeObserver(settle); lo.observe($('note'));
-pic.onclick = () => { if (open && !P.done && hold <= 0) finishPic(); };
-addEventListener('hashchange', () => { setOpen(false); note(); });
+$('again').onclick = () => { if (!sending) letterIn(); $('card').classList.remove('quick'); films.forEach(F => F.start(true)); startGreet(); };
+$('inside').onclick = letterOut; $('letter').onclick = () => { if ($('col').classList.contains('gifted')) showGift(false); }; addEventListener('scroll', settle, { passive: true }); $('more').onclick = () => { const n = $('note'); n.scrollBy({ top: n.clientHeight * .8, behavior: STILL ? 'auto' : 'smooth' }); };
+$('note').addEventListener('scroll', settle, { passive: true }); const ro = new ResizeObserver(grow); ro.observe($('cover')); const bo = new ResizeObserver(drawButton); bo.observe($('open')); const lo = new ResizeObserver(settle); lo.observe($('col'));
+$('style').onclick = () => setStyle(!simple);
+const which = () => { const h = /^#([csn])-/.exec(location.hash); if (h) return h[1] === 'n'; if (baked) return document.documentElement.dataset.style === 'short'; try { return localStorage.getItem('card-style') === 'short'; } catch { return false; } };
+addEventListener('hashchange', () => { setOpen(false); simple = which(); note(); });
 
 try { const d = JSON.parse(localStorage.getItem('card-draft')); if (Array.isArray(d)) { vals = full(d); gifting = vals.slice(3).some(Boolean); } } catch {}
-note(); paintFace(); if (!STILL) requestAnimationFrame(loop);
+simple = which(); note(); paintFace(); if (!STILL) requestAnimationFrame(loop);
 document.fonts?.ready.then(grow);
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ vals: [...vals.slice(0, 5), '', ''], gifting, open })); hot?.ready?.(d => { if (Array.isArray(d?.vals) && sending) { vals = full(d.vals); gifting = !!d.gifting; note(); } if (d?.open) setOpen(true, true); });
+hot?.snapshot?.(() => ({ vals: [...vals.slice(0, 5), '', ''], gifting, simple, open })); hot?.ready?.(d => { if (Array.isArray(d?.vals) && sending) { vals = full(d.vals); gifting = !!d.gifting; simple = !!d.simple; note(); } if (d?.open) setOpen(true, true); });
 if (!ON_CLAUDE) dl = { save: async ({ filename, data }) => { const a = el('a', { href: URL.createObjectURL(new Blob([data], { type: 'text/html' })), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3); } }, $('save').hidden = !sending;
 window.claude?.use?.('downloads').then(d => { dl = d; $('save').hidden = !sending || !d; }).catch(() => {});
 }
