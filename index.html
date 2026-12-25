@@ -46,9 +46,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .back,.under{transform:rotateY(180deg)}
 .quick,.quick *{transition:none!important}
 /* the short card: the message is written straight on the paper */
-.inside{container-type:inline-size}
+.inside{container-type:inline-size;isolation:isolate}
 .short{position:absolute;z-index:1;left:9%;right:9%;top:calc(var(--h)*.495);height:calc(var(--h)*.465);display:none;flex-direction:column;gap:1.8cqw;font-size:clamp(17px,5.7cqw,33px);line-height:1.24;color:var(--chalk)}
-.plain .short{display:flex}
+.plain .short{display:flex;visibility:hidden;opacity:0}
+/* the message fades in once the greeting has been written */
+.plain.said .short{visibility:visible;opacity:1;transition:opacity 1s}
 .plain .col{display:none}
 .short .row{padding:0}
 .short .row :is(label,span){color:var(--accent)}
@@ -617,6 +619,7 @@ const drawFold = () => { const S = sketch(83, 0, { amp: 3, lw: 2.2 }), g = G2($(
 /* ---------- Greeting ---------- */
 const greet = G2($('greet')), gbase = mk(W, H), gb = G2(gbase), sleeve = mk(W, H), gs = G2(sleeve); let Q = null, showing = 1, wanted = 1;
 const startGreet = () => {
+  $('card').classList.remove('said');
   gb.clearRect(0, 0, W, H); gs.clearRect(0, 0, W, H); const S = sketch(23, 0, { amp: 2.2 }), wire = [], bulbs = [];
   for (let i = 0; i <= 40; i++) { const x = 20 + i * 24; wire.push([x, 34 + 34 * Math.abs(Math.sin((x - 20) / 960 * Math.PI * 3))]); }
   S.line(GRN, 5, wire, { fast: 2 });
@@ -640,7 +643,7 @@ const startGreet = () => {
 };
 const greetCtx = s => s.layer ? gs : gb;
 const paintGreet = () => { greet.clearRect(0, 0, W, H); greet.drawImage(gbase, 0, 0); if (showing > .03) { greet.globalAlpha = showing; greet.drawImage(sleeve, 0, 0); greet.globalAlpha = 1; } if (Q.done) Q.bulbs.forEach(([x, y, c], i) => { if ((i + Math.floor(Q.t * 1.6)) % 3) greet.drawImage(halo(c), x - 40, y - 40); }); };
-const finishGreet = () => { advance(Q, Q.total + 1, greetCtx); Q.done = true; paintGreet(); if (!sending) letterOut(); };
+const finishGreet = () => { advance(Q, Q.total + 1, greetCtx); Q.done = true; paintGreet(); $('card').classList.toggle('said', open); if (!sending) letterOut(); };
 
 /* ---------- Cover ---------- */
 /* Santa on holiday, surfing behind the taxi on a string of lights */
@@ -692,7 +695,7 @@ const loop = now => {
   if (!open) return;
   if (step) showing += (wanted - showing) * .3;
   films.forEach(F => F.step(dt, step, b)); if (hold > 0) return;
-  if (!Q.done) { Q.clock += dt; const tip = advance(Q, Q.clock / 8 * Q.total, greetCtx); if (!tip) finishGreet(); else { paintGreet(); crayon(greet, tip[0], tip[1], Q.list[Q.i].col); } }
+  if (!Q.done) { Q.clock += dt; const tip = advance(Q, Q.clock / (simple ? 6.5 : 8) * Q.total, greetCtx); if (!tip) finishGreet(); else { paintGreet(); crayon(greet, tip[0], tip[1], Q.list[Q.i].col); } }
   else if (step) { Q.t += b; paintGreet(); }
 };
 
@@ -829,7 +832,7 @@ const settle = () => {
 const letterOut = () => { if (!open || !hasLetter || $('col').classList.contains('out')) return; $('col').classList.add('out'); $('col').inert = false; grow(); fade = setTimeout(() => { wanted = 0; if (STILL) { showing = 0; paintGreet(); } }, STILL ? 0 : 1500); };
 const setStyle = v => {
   simple = v; try { localStorage.setItem('card-style', v ? 'short' : 'letter'); } catch {}
-  letterIn(); note(); startGreet(); if (!simple && open) later = setTimeout(letterOut, STILL ? 0 : 500);
+  letterIn(); note(); startGreet(); if (simple && !Q.done) finishGreet(); if (!simple && open) later = setTimeout(letterOut, STILL ? 0 : 500);
   say(!simple ? 'This one is a letter, with room for a gift card.' : vals[1].length > 260 ? `A short card looks best under 260 characters. Yours is ${vals[1].length}.` : 'This one is a short card.');
 };
 const letterIn = () => { clearTimeout(later); clearTimeout(fade); showing = wanted = 1; showGift(false, false); told = false; $('env')?.classList.remove('nudge'); $('col').classList.remove('out'); $('col').inert = true; $('note').scrollTop = 0; settle(); };
@@ -879,7 +882,7 @@ $('next').onclick = () => { vals = full(['', '', vals[2]]); gifting = false; kee
 
 const setOpen = (v, quick = STILL) => {
   if (v === open) return; open = v; say(); clearTimeout(calm); $('card').classList.remove('set'); $('card').classList.toggle('quick', quick);
-  $('card').classList.toggle('open', v); for (const i of ['inside', 'back', 'west']) $(i).inert = !v; $('front').inert = v; letterIn();
+  $('card').classList.toggle('open', v); if (!v) $('card').classList.remove('said'); for (const i of ['inside', 'back', 'west']) $(i).inert = !v; $('front').inert = v; letterIn();
   if (!v) return;
   hold = quick ? 0 : 1.25; films.forEach(F => F.start()); startGreet(); calm = setTimeout(() => $('card').classList.add('set'), 2600);
   if (quick) { films.forEach(F => F.done || F.finish()); if (!Q.done) finishGreet(); letterOut(); }
@@ -890,7 +893,7 @@ const tile = paperTile(); document.querySelectorAll('.page').forEach(e => e.styl
 covers = drawCover(); drawFold(); drawButton();
 $('front').onclick = () => setOpen(true); $('shut').onclick = () => { setOpen(false); $('open').focus(); };
 $('again').onclick = () => { if (!sending) letterIn(); $('card').classList.remove('quick'); films.forEach(F => F.start(true)); startGreet(); };
-$('inside').onclick = letterOut; $('letter').onclick = () => { if ($('col').classList.contains('gifted')) showGift(false); }; addEventListener('scroll', settle, { passive: true }); $('more').onclick = () => { const n = $('note'); n.scrollBy({ top: n.clientHeight * .8, behavior: STILL ? 'auto' : 'smooth' }); };
+$('inside').onclick = () => { if (!simple) letterOut(); else if (open && !Q.done) finishGreet(); }; $('letter').onclick = () => { if ($('col').classList.contains('gifted')) showGift(false); }; addEventListener('scroll', settle, { passive: true }); $('more').onclick = () => { const n = $('note'); n.scrollBy({ top: n.clientHeight * .8, behavior: STILL ? 'auto' : 'smooth' }); };
 $('note').addEventListener('scroll', settle, { passive: true }); const ro = new ResizeObserver(grow); ro.observe($('cover')); const bo = new ResizeObserver(drawButton); bo.observe($('open')); const lo = new ResizeObserver(settle); lo.observe($('col'));
 $('style').onclick = () => setStyle(!simple);
 const which = () => { const h = /^#([csn])-/.exec(location.hash); if (h) return h[1] === 'n'; if (baked) return document.documentElement.dataset.style === 'short'; try { return localStorage.getItem('card-style') === 'short'; } catch { return false; } };
