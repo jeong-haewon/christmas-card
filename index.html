@@ -63,6 +63,21 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sheet ::placeholder{color:#5a6488;opacity:1}
 .sheet :is(input,textarea):focus{background:#ffd23f40;box-shadow:0 0 0 2px #ffd23f}
 .sheet p{margin:0;flex:1 0 auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.gift{position:relative;flex:none;margin:calc(var(--lh)*1.1) 0 .4em;padding:20px 18px 18px 31%;border-radius:12px;background-color:var(--paper);color:var(--chalk);box-shadow:0 6px 14px #0006;display:grid;gap:10px;justify-items:start;line-height:1.2}
+.gift>*{position:relative}
+.gift canvas{position:absolute}
+.gift .tape{position:absolute;top:-12px;left:50%;width:84px;height:24px;transform:translateX(-50%) rotate(-3deg);background:#ffd23fcc}
+.gift .shop{overflow-wrap:anywhere}
+.gift .sum{font-size:1.75em;line-height:1;color:var(--sun);overflow-wrap:anywhere}
+.gift code{font:700 18px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.gift small{font-size:16px}
+.gift button,.gift a.btn{font-size:18px;white-space:normal;line-height:1.1;padding:8px 16px}
+a.btn{display:inline-flex;align-items:center;min-height:46px;border-radius:12px;background:var(--sun);color:#17181f;text-decoration:none}
+a.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.gift label{display:grid;gap:2px;width:100%;color:var(--sun);font-size:17px}
+.gift input{flex:none;height:36px;font-size:18px;color:var(--chalk);border-bottom:2px dashed #fff3d980;border-radius:0}
+.gift ::placeholder{color:#fff3d9b3}
+#addgift{align-self:flex-start;flex:none;margin-top:var(--lh);font-size:17px;background:#fffdf5;color:#1f2a5c;border:2px dashed #1f2a5c}
 #more{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);min-height:44px;font-size:17px;background:var(--paper);box-shadow:0 4px 12px #0006}
 
 button{font:700 19px/1 var(--hand);min-height:46px;padding:0 20px;border-radius:12px;border:2px solid var(--chalk);background:var(--paper);color:var(--chalk);cursor:pointer;white-space:nowrap}
@@ -122,14 +137,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 <script id="js">
 {
-/* Where personal links point. A link is one of these plus #c-..., which carries the name and the letter, so nothing is stored anywhere.
-   SITE_URL: the card's own website, for example on GitHub Pages; its links hold a full-length letter.
-   CARD_URL: the card on claude.ai, used while SITE_URL is empty; claude.ai drops anything over 128 characters after the #.
-   Opened from any other website, the card uses that website's own address. */
-const SITE_URL = '';
+/* Where personal links point. A link is the card's address plus #c-..., which carries the name, the letter and any gift card, so nothing is stored anywhere.
+   On a website such as SITE_URL (GitHub Pages) the card uses that website's own address, and a link holds a full-length letter.
+   CARD_URL: the card on claude.ai, which drops anything over 128 characters after the #. */
+const SITE_URL = 'https://jeong-haewon.github.io/christmas-card/';
 const CARD_URL = 'https://claude.ai/artifact/JT58UgnSFWrwk8Ap1aJWM1';
 const ON_CLAUDE = !!window.claude || /claude/.test(location.hostname), ON_WEB = !ON_CLAUDE && /^https?:$/.test(location.protocol);
-const LINK_TO = SITE_URL || (ON_WEB ? location.origin + location.pathname : CARD_URL), MAX = LINK_TO === CARD_URL ? 128 : 4000;
+const LINK_TO = ON_WEB ? location.origin + location.pathname : CARD_URL, MAX = LINK_TO === CARD_URL ? 128 : 4000;
 const $ = id => document.getElementById(id);
 const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W = 1000, H = 1200, PAPER = '#17181f';
@@ -485,7 +499,7 @@ const pack = (() => {
           const mid = lo + Math.floor((hi - lo) * M.p() / 65536), b = x <= mid ? 1 : 0; if (b) hi = mid; else lo = mid + 1; M.up(b); c = c * 2 + b;
           while (Math.floor(lo / 2 ** 24) === Math.floor(hi / 2 ** 24)) { lo = lo % 2 ** 24 * 256; hi = hi % 2 ** 24 * 256 + 255; x = x % 2 ** 24 * 256 + next(); }
         }
-        if (c === 126) { const a = new TextDecoder().decode(Uint8Array.from(o)).split('|'); return a.length === 3 ? a : null; }
+        if (c === 126) { const a = new TextDecoder().decode(Uint8Array.from(o)).split('|'); return a.length === 3 || a.length === 7 ? a : null; }
         o.push(c);
       }
       return null;
@@ -494,57 +508,98 @@ const pack = (() => {
 })();
 
 /* ---------- Who it is for ---------- */
-const enc = a => 'c-' + pack.in(a), dec = h => { try { return pack.out(h.slice(3)); } catch { return null; } };
+/* A card is [to, letter, from], plus [shop, amount, code or link, PIN] when it has a gift card. Links made before gift cards have three parts and still open.
+   pack() uses ~ and | itself, so a gift card's own ~ and | travel as control characters: a code must arrive exactly as typed. */
+const hide = s => s.trim().replace(/~/g, '\x01').replace(/\|/g, '\x02'), show = s => s.replace(/\x01/g, '~').replace(/\x02/g, '|');
+const parts = (v, n = v[1].length) => { const g = v.slice(3).map(hide); return [v[0], v[1].slice(0, n), v[2], ...(g.some(Boolean) ? g : [])]; };
+const enc = (v, n) => 'c-' + pack.in(parts(v, n)), dec = h => { try { const a = pack.out(h.slice(3)); return a && a.map((s, i) => i > 2 ? show(s) : s); } catch { return null; } };
 const baked = $('baked') ? JSON.parse($('baked').textContent) : null;
 const el = (t, a = {}, ...k) => { const e = Object.assign(document.createElement(t), a); e.append(...k); return e; };
 /* the handwriting font leaves a gap after curly quotes, which phones type by themselves */
 const plain = s => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
 const say = (...x) => $('say').replaceChildren(...x);
-let vals = ['', '', ''], sending = false, hasLetter = true, dl = null, wait = 0, later = 0;
-/* says how much to trim when a letter will not fit in a link */
+const BLANK = ['', '', '', '', '', '', ''], full = a => BLANK.map((_, i) => String(a[i] ?? ''));
+let vals = BLANK.slice(), gifting = false, sending = false, hasLetter = true, dl = null, wait = 0, later = 0;
+/* says where to go when a letter will not fit in a claude.ai link */
 const tooLong = () => {
   if (enc(vals).length <= MAX) return false;
-  let lo = 0, hi = vals[1].length; while (lo < hi) { const m = lo + hi + 1 >> 1; if (enc([vals[0], vals[1].slice(0, m), vals[2]]).length <= MAX) lo = m; else hi = m - 1; }
-  say(`A claude.ai link has room for about ${lo} characters of this letter. ${dl ? 'Save the card as a file to send all of it.' : 'Trim it a little to send it this way.'}`); return true;
+  say('This card is too long for a claude.ai link. Write it on your own site instead: ', el('a', { href: SITE_URL, textContent: SITE_URL.replace(/^https:\/\/|\/$/g, ''), target: '_blank', rel: 'noopener', style: 'color:var(--sun)' })); return true;
 };
 const tag = () => { $('tag').textContent = vals[0].trim() ? 'To ' + vals[0].trim() : ''; $('tag').style.fontSize = vals[0].length > 14 ? 'clamp(17px,5.4cqw,32px)' : ''; const who = vals[0].trim().split(/\s+/)[0]; $('link').textContent = who ? `Copy ${who.slice(0, 14)}'s link` : 'Copy the link'; };
+/* A dark paper gift card with a crayon ribbon, redrawn whenever its size changes */
+const wrap = box => {
+  const c = el('canvas', { ariaHidden: 'true' }); box.prepend(c, el('span', { className: 'tape' })); box.style.backgroundImage = tile;
+  const o = new ResizeObserver(() => {
+    if (!box.isConnected) return o.disconnect();
+    const w = box.clientWidth, h = box.clientHeight; if (!w || c.width === w * 2 && c.height === h * 2) return;
+    c.width = w * 2; c.height = h * 2; const S = sketch(61, 0, { amp: 2 }), x = w * .27, y = Math.min(h, 200);
+    S.line(YEL, 7, [[14, 14], [w * 2 - 14, 14], [w * 2 - 14, h * 2 - 14], [14, h * 2 - 14]], { shut: 1 });
+    S.fill(RED, 9, [[x - 15, 20], [x + 15, 20], [x + 15, h * 2 - 20], [x - 15, h * 2 - 20]], 9, .2);
+    const k = Math.min(1.25, w / 260), at = q => q.map(([a, b]) => [x + a * k, y + b * k]);
+    for (const m of [-1, 1]) { const loop = curve(at([[0, 0], [22 * m, -34], [54 * m, -40], [62 * m, -10], [44 * m, 14], [0, 0]])); S.fill(RED, 7, loop, 8, .5 * m).line('#ff9a9a', 6, loop).line(RED, 11, at([[0, 4], [20 * m, 34], [30 * m, 66]]), { c: 1 }); }
+    S.fill('#ff9a9a', 8, ring(x, y, 10 * k), 6, .2); ink(G2(c), S.out);
+  }); o.observe(box); return box;
+};
+const link = s => { try { const u = new URL(/^www\./i.test(s) ? 'https://' + s : s); return u.protocol === 'https:' ? u : null; } catch { return null; } };
+const giftFor = ([shop, sum, code, pin]) => {
+  const box = el('section', { className: 'gift', ariaLabel: 'Gift card' }), go = el('button', { type: 'button', className: 'go', textContent: 'Open your gift card' });
+  box.append(el('span', { className: 'shop', textContent: shop || 'A gift for you' })); if (sum) box.append(el('strong', { className: 'sum', textContent: sum })); box.append(go);
+  go.onclick = () => {
+    const u = link(code), out = [];
+    if (u) out.push(el('a', { className: 'btn', href: u.href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Claim your gift' }), el('small', { textContent: 'Opens ' + u.hostname.replace(/^www\./, '') }));
+    else if (code) { const b = el('button', { type: 'button', className: 'go', textContent: 'Copy the code' }), t = el('code', { textContent: code }); b.onclick = async () => { try { await navigator.clipboard.writeText(code); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren(t); b.textContent = 'Selected, now copy it'; } }; out.push(t, b); }
+    if (pin) out.push(el('small', {}, 'PIN ', el('code', { textContent: pin })));
+    go.replaceWith(...out); out[0]?.tagName !== 'CODE' ? out[0]?.focus() : out[1].focus(); settle();
+  };
+  return wrap(box);
+};
 const ROOM = 1000;
 const grow = () => { const e = $('msg'); if (e) { e.style.minHeight = e.style.height = '0'; const h = e.scrollHeight; e.style.height = ''; e.style.minHeight = h + 'px'; $('count').textContent = `${vals[1].length.toLocaleString('en-US')} of 1,000`; } settle(); };
 /* on a phone the letter can hang below the card: push the buttons down by as much; elsewhere it scrolls */
-const settle = () => { const L = $('letter'), n = $('note'), h = $('inside').offsetHeight; $('card').style.marginBottom = L.classList.contains('out') ? Math.max(0, Math.round(L.offsetHeight - h * .685 + 6)) + 'px' : ''; $('more').hidden = sending || n.scrollHeight - n.scrollTop - n.clientHeight < 14; };
+const settle = () => { const L = $('letter'), n = $('note'), h = $('inside').offsetHeight; $('card').style.marginBottom = L.classList.contains('out') ? Math.max(0, Math.round(L.offsetHeight - h * .685 + 6)) + 'px' : ''; $('more').textContent = document.querySelector('#note .gift') ? "Keep reading, there's a gift ↓" : 'Keep reading ↓'; $('more').hidden = sending || n.scrollHeight - n.scrollTop - n.clientHeight < 14; };
 const letterOut = () => { if (!open || !hasLetter) return; $('letter').classList.add('out'); $('letter').inert = false; grow(); };
 const letterIn = () => { clearTimeout(later); $('letter').classList.remove('out'); $('letter').inert = true; $('note').scrollTop = 0; settle(); };
+/* remembers an unfinished card in this browser, but never a gift card's code or PIN */
+const keep = () => { try { localStorage.setItem('card-draft', JSON.stringify([...vals.slice(0, 5), '', ''])); } catch {} };
+const noCode = () => { if (!gifting || vals[5].trim()) return false; say('Add the code or link for the gift card, or remove it.'); $('code').focus(); return true; };
 const note = () => {
   const box = $('note'); box.replaceChildren();
-  const got = (location.hash.startsWith('#c-') && dec(location.hash)) || baked; sending = !got; if (got) vals = got;
+  const got = (location.hash.startsWith('#c-') && dec(location.hash)) || baked; sending = !got; if (got) vals = full(got);
   if (got) {
-    const [to, msg, from] = got.map(s => plain(s.trim())); hasLetter = !!(msg || from);
+    const [to, msg, from] = vals.map(s => plain(s.trim())), g = vals.slice(3).map(s => s.trim()); hasLetter = !!(msg || from || g.some(Boolean));
     if (to) box.append(el('div', { className: 'row' }, el('span', { textContent: 'To' }), el('b', { textContent: to })));
     box.append(el('p', { textContent: msg }));
     if (from) box.append(el('div', { className: 'row from' }, el('span', { textContent: 'From' }), el('b', { textContent: from })));
+    if (g.some(Boolean)) box.append(giftFor(g));
   } else {
     hasLetter = true;
-    const f = (i, e) => { e.value = vals[i]; e.addEventListener('input', () => { if (plain(e.value) !== e.value) { const c = e.selectionStart; e.value = plain(e.value); e.setSelectionRange(c, c); } vals[i] = e.value; tag(); say(); clearTimeout(wait); wait = setTimeout(tooLong, 700); try { localStorage.setItem('card-draft', JSON.stringify(vals)); } catch {} if (i === 1) grow(); }); return e; };
+    const f = (i, e) => { e.value = vals[i]; e.addEventListener('input', () => { if (i < 3 && plain(e.value) !== e.value) { const c = e.selectionStart; e.value = plain(e.value); e.setSelectionRange(c, c); } vals[i] = e.value; tag(); say(); clearTimeout(wait); wait = setTimeout(tooLong, 700); keep(); if (i === 1) grow(); }); return e; };
     box.append(
       el('div', { className: 'row' }, el('label', { htmlFor: 'to', textContent: 'To' }), f(0, el('input', { id: 'to', maxLength: 40, placeholder: 'their name', autocomplete: 'off' }))),
       f(1, el('textarea', { id: 'msg', rows: 1, maxLength: ROOM, placeholder: 'Write your letter here. It can be nice and long.', ariaLabel: 'Your letter' })),
       el('div', { className: 'row from' }, el('span', { id: 'count', className: 'count' }), el('label', { htmlFor: 'from', textContent: 'From' }), f(2, el('input', { id: 'from', maxLength: 40, placeholder: 'your name', autocomplete: 'off' }))));
+    if (gifting) {
+      const q = (i, id, text, placeholder, maxLength) => el('label', { htmlFor: id }, text, f(i, el('input', { id, placeholder, maxLength, autocomplete: 'off', spellcheck: false, autocapitalize: 'off' })));
+      const off = el('button', { type: 'button', id: 'nogift', textContent: 'Remove the gift card' }); off.onclick = () => { gifting = false; vals.fill('', 3); keep(); note(); say(); $('addgift').focus(); };
+      box.append(wrap(el('section', { className: 'gift', ariaLabel: 'Gift card' }, q(3, 'shop', 'Gift card for', 'store name', 40), q(4, 'sum', 'Amount', '$25', 20), q(5, 'code', 'Code or link', 'paste it here', 600), q(6, 'pin', 'PIN', 'if it has one', 20), el('small', { textContent: 'Anyone who has their link can use this gift card, so send it only to them.' }), off)));
+    } else { const add = el('button', { type: 'button', id: 'addgift', textContent: 'Add a gift card' }); add.onclick = () => { gifting = true; note(); $('shop').focus(); $('nogift').scrollIntoView({ block: 'nearest', behavior: STILL ? 'auto' : 'smooth' }); }; box.append(add); }
   }
   $('link').hidden = $('next').hidden = !sending; $('save').hidden = !sending || !dl; tag(); grow();
 };
 $('link').onclick = async () => {
-  clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a letter first.'); if (tooLong()) return;
+  clearTimeout(wait); if (!vals.join('').trim()) return say('Write their name or a letter first.'); if (noCode() || tooLong()) return;
   const url = LINK_TO + '#' + enc(vals), who = vals[0].trim() || 'them';
   try { await navigator.clipboard.writeText(url); say(`Copied. Send it to ${who}.${LINK_TO === CARD_URL ? ' It opens for anyone this card is shared with.' : ''}`); }
   catch { const i = el('input', { value: url, readOnly: true, ariaLabel: 'Link to copy' }); say('Copy this link:', i); i.select(); }
 };
 $('save').onclick = async () => {
+  if (noCode()) return;
   const who = vals[0].trim().replace(/[^\p{L}\p{N} _.-]/gu, '').replace(/ +/g, ' '), data = JSON.stringify(vals.map(s => s.trim())).replace(/</g, '\\u003c'), end = '</' + 'script>';
   const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A Christmas card${who ? ' for ' + who : ''}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Patrick+Hand&display=swap"><style id="css">${SRC.css}</style></head><body>${SRC.body}<script id="baked" type="application/json">${data}${end}<script id="js">${SRC.js}${end}</body></html>`;
   try { await dl.save({ filename: `Christmas card${who ? ' for ' + who : ''}.html`, data: html }); say('Saved. It opens in any web browser on a computer.'); }
   catch (e) { say(e?.code === 'declined' ? '' : 'That did not save here. Copy the link instead.'); }
 };
-$('next').onclick = () => { vals = ['', '', vals[2]]; try { localStorage.setItem('card-draft', JSON.stringify(vals)); } catch {} note(); say('A fresh card. Who is this one for?'); $('note').scrollTop = 0; $('to').focus(); };
+$('next').onclick = () => { vals = full(['', '', vals[2]]); gifting = false; keep(); note(); say('A fresh card. Who is this one for?'); $('note').scrollTop = 0; $('to').focus(); };
 
 const setOpen = (v, quick = STILL) => {
   if (v === open) return; open = v; say(); $('card').classList.toggle('quick', quick);
@@ -559,15 +614,15 @@ const tile = paperTile(); document.querySelectorAll('.page').forEach(e => e.styl
 $('front').onclick = () => setOpen(true); $('shut').onclick = () => { setOpen(false); $('open').focus(); };
 $('again').onclick = () => { if (!sending) letterIn(); $('card').classList.remove('quick'); startPic(); startGreet(); };
 $('inside').onclick = letterOut; $('more').onclick = () => { const n = $('note'); n.scrollBy({ top: n.clientHeight * .8, behavior: STILL ? 'auto' : 'smooth' }); };
-$('note').addEventListener('scroll', settle, { passive: true }); const ro = new ResizeObserver(grow); ro.observe($('inside'));
+$('note').addEventListener('scroll', settle, { passive: true }); const ro = new ResizeObserver(grow); ro.observe($('inside')); const lo = new ResizeObserver(settle); lo.observe($('note'));
 pic.onclick = () => { if (open && !P.done && hold <= 0) finishPic(); };
 addEventListener('hashchange', () => { setOpen(false); note(); });
 
-try { const d = JSON.parse(localStorage.getItem('card-draft')); if (Array.isArray(d)) vals = [0, 1, 2].map(i => String(d[i] ?? '')); } catch {}
+try { const d = JSON.parse(localStorage.getItem('card-draft')); if (Array.isArray(d)) { vals = full(d); gifting = vals.slice(3).some(Boolean); } } catch {}
 note(); paintFace(); if (!STILL) requestAnimationFrame(loop);
 document.fonts?.ready.then(grow);
 const hot = window.claude?.hot;
-hot?.snapshot?.(() => ({ vals, open })); hot?.ready?.(d => { if (Array.isArray(d?.vals) && sending) { vals = d.vals; note(); } if (d?.open) setOpen(true, true); });
+hot?.snapshot?.(() => ({ vals: [...vals.slice(0, 5), '', ''], gifting, open })); hot?.ready?.(d => { if (Array.isArray(d?.vals) && sending) { vals = full(d.vals); gifting = !!d.gifting; note(); } if (d?.open) setOpen(true, true); });
 if (!ON_CLAUDE) dl = { save: async ({ filename, data }) => { const a = el('a', { href: URL.createObjectURL(new Blob([data], { type: 'text/html' })), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3); } }, $('save').hidden = !sending;
 window.claude?.use?.('downloads').then(d => { dl = d; $('save').hidden = !sending || !d; }).catch(() => {});
 }
